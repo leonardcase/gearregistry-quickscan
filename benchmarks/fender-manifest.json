@@ -1,0 +1,11 @@
+{
+  "name": "Fender Hot Rod DeVille 212",
+  "image": "fender.jpg",
+  "truth": "B-032343",
+  "source": "https://commons.wikimedia.org/wiki/File:Fender_Hot_Rod_DeVille_product_plate.jpg",
+  "author": "ligia diniz",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "image_sha256": "ea8dc24db1afd7546cedd19f90d8137cc5ab366146bd471576fd42b44dc9183d",
+  "modifications": "EXIF/XMP/comment metadata removed without changing decoded pixels."
+}

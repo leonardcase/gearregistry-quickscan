@@ -1,0 +1,57 @@
+let e=o.length?await i.predict(n,o):[],t=[];
+/* Quick Scan: opposite-orientation comparison, nearby parallel text voting,
+ * and at most three fine-angle recognitions of a conflicted crop. */
+let observations=[];
+for(let j=0;j<e.length;j++){
+ const base=e[j],poly=r[j].poly,
+ xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),
+ vertical=(Math.max(...ys)-Math.min(...ys))>1.35*(Math.max(...xs)-Math.min(...xs));
+ let alt=null,rot=null;
+ try{
+  if(vertical||base.score<.78||needsElectricalReverse(base.text)||electricalUnit(base.text)){rot=new n.Mat;n.rotate(o[j],rot,1);alt=(await i.predict(n,[rot]))[0]}
+ }finally{if(rot)rot.delete()}
+ observations.push({poly,vertical,base,alt});
+}
+const overrides=regionalOverrides(observations),electrical=electricalOverrides(observations);
+const keepElectrical=electricalOverrides(observations.map(x=>({...x,base:x.alt??x.base,alt:x.alt?x.base:null})));
+for(let j=0;j<observations.length;j++){
+ const {poly,vertical,base,alt}=observations[j],regional=overrides.has(j),unitClue=electrical.has(j)||keepElectrical.has(j);
+ const flipped=!!(alt?.text&&!keepElectrical.has(j)&&(alt.score>base.score+.05||regional||electrical.has(j)));
+ let read=flipped?alt:base,crop=o[j],rot=null,angleRetry=0,angleMs=0,fineAngle=0,preview=null;
+ let alternate=alt?(flipped?base:alt):null;
+ try{
+  if(flipped){rot=new n.Mat;n.rotate(crop,rot,1);crop=rot}
+  // Only refine a regionally supported reading whose confidence remains low.
+  // Use the same rectified view for display and recognition; do not run detection again.
+  if((regional||unitClue)&&read.score<.90&&read.text.length<=48){
+   const started=performance.now();
+   try{
+    let input=document.createElement("canvas");n.imshow(input,crop);
+    const fine=[];
+    for(const angle of [-12,-8,-4]){
+     const rad=-angle*Math.PI/180,w=input.width,h=input.height;
+     const canvas=document.createElement("canvas");
+     canvas.width=Math.ceil(Math.abs(w*Math.cos(rad))+Math.abs(h*Math.sin(rad)));
+     canvas.height=Math.ceil(Math.abs(w*Math.sin(rad))+Math.abs(h*Math.cos(rad)));
+     const ctx=canvas.getContext("2d");
+     const corner=input.getContext("2d").getImageData(0,0,1,1).data;
+     ctx.fillStyle="rgb("+corner[0]+","+corner[1]+","+corner[2]+")";ctx.fillRect(0,0,canvas.width,canvas.height);
+     ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rad);ctx.drawImage(input,-w/2,-h/2);
+     let mat=null;
+     try{mat=n.imread(canvas);const candidate=(await i.predict(n,[mat]))[0];
+      angleRetry++;fine.push({...candidate,angle,preview:canvas.toDataURL("image/jpeg",.88)});
+     }finally{if(mat)mat.delete()}
+    }
+    const best=chooseFineRead(read,fine);
+    if(best!==read&&(!unitClue||electricalUnit(best.text))){read=best;preview=best.preview;fineAngle=best.angle}
+   }catch(err){console.warn("Quick Scan fine-angle recognition unavailable",err)}
+   finally{angleMs=performance.now()-started}
+  }
+  if(read.text&&read.score>=l.pipeline.scoreThresh){
+   if(!preview)try{let canvas=document.createElement("canvas");n.imshow(canvas,crop);preview=canvas.toDataURL("image/jpeg",.88)}catch(_){}
+   const corrected=unitClue?normalizeElectricalRating(read.text):null;
+   const ocrText=corrected&&corrected!==read.text?read.text:null;
+   t.push({poly,text:ocrText?corrected:read.text,ocrText,score:read.score,chars:read.chars,preview,flipped,vertical,alternate,regional,unitClue,orientationVotes:overrides.get(j)||0,angleRetry,angleMs,fineAngle})
+  }
+ }finally{if(rot)rot.delete()}
+}s.push(t)

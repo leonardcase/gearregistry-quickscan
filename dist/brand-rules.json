@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "manufacturers": [
+    {
+      "name": "Victor",
+      "aliasPattern": "VICTROLA|VICTOR TALKING MACHINE"
+    },
+    {
+      "name": "Fender",
+      "aliasPattern": "FENDER",
+      "joinedModels": [
+        {
+          "value": "Frontman 20G",
+          "parts": [
+            "^FRONTMAN[\\s\"\\'™]*$",
+            "^20G$"
+          ],
+          "combinedPattern": "FRONTMAN\\s*20G\\b"
+        }
+      ],
+      "modelPatterns": [
+        {
+          "pattern": "HOT\\s*ROD[\\s\\S]{0,160}?DEVILLE\\s*[\"\\' ]*\\s*(212|410)?",
+          "fixedValue": "Hot Rod DeVille",
+          "appendGroup": 1,
+          "fallbackEvidencePatterns": [
+            "DEVILLE",
+            "HOT\\s*ROD"
+          ],
+          "extraPattern": "HOT\\s*ROD"
+        }
+      ],
+      "serialExclusions": [
+        {
+          "modelPattern": "frontman",
+          "textPattern": "frontman"
+        }
+      ],
+      "serialFallbacks": [
+        {
+          "modelPattern": "hot\\s*rod\\s*deville",
+          "tokenPattern": "^B[- ]?\\d{6}$",
+          "minScore": 0.8,
+          "method": "Hot Rod DeVille pattern"
+        }
+      ]
+    },
+    {
+      "name": "Yamaha",
+      "aliasPattern": "YAMAHA"
+    },
+    {
+      "name": "Denon",
+      "aliasPattern": "DENON"
+    },
+    {
+      "name": "Pioneer",
+      "aliasPattern": "PIONEER"
+    },
+    {
+      "name": "JBL",
+      "aliasPattern": "\\bJBL\\b|HARMAN",
+      "modelPatterns": [
+        {
+          "pattern": "\\bXTREME(?:\\s*[234])?|\\bGO\\s*[234]\\b"
+        }
+      ]
+    },
+    {
+      "name": "Technics",
+      "aliasPattern": "TECHNICS|\\bRS-M270",
+      "modelPatterns": [
+        {
+          "pattern": "\\bRS\\s*-?\\s*M\\s*270\\s*X(?:\\(S\\))?"
+        }
+      ]
+    },
+    {
+      "name": "Sony",
+      "aliasPattern": "\\bSONY\\b"
+    },
+    {
+      "name": "Revox",
+      "aliasPattern": "REVOX",
+      "revision": {
+        "modelPattern": "\\b(?:REVOX\\s*)?(B\\s*(?:77|215))(?=\\s*MK|\\b)(?:\\s*MK\\s*(II|IL|LI|LL|2)\\b)?",
+        "separateSuffixPattern": "^MK\\s*(II|IL|LI|LL|2)$",
+        "suffixMap": {
+          "II": "MKII",
+          "IL": "MKII",
+          "LI": "MKII",
+          "LL": "MKII",
+          "2": "MK2"
+        },
+        "basePattern": "^B(?:77|215)$",
+        "extensionPattern": "^MK(?:II|2)$",
+        "minSuffixScore": 0.7
+      },
+      "serialFallbacks": [
+        {
+          "modelPattern": "^B\\s*77\\b",
+          "tokenPattern": "^\\d{6}$",
+          "minScore": 0.9,
+          "method": "Unlabeled B77 candidate"
+        }
+      ]
+    },
+    {
+      "name": "Ensoniq",
+      "aliasPattern": "ENSONIQ|\\bDP\\/4\\b",
+      "modelPatterns": [
+        {
+          "pattern": "\\bDP\\s*/\\s*4\\b"
+        }
+      ]
+    },
+    {
+      "name": "Akai",
+      "aliasPattern": "AKAI"
+    },
+    {
+      "name": "Cerwin-Vega",
+      "aliasPattern": "CERWIN[\\s-]*VEGA",
+      "legacyModel": {
+        "pattern": "\\bV\\s*[-–—]\\s*15\\b",
+        "value": "V-15"
+      },
+      "legacySerial": {
+        "cuePattern": "\\b(?:CABINET\\s+)?SERIAL\\s+(?:NUMBER|NO\\.?)\\s*[:#]?\\s*([A-Z])\\s*([0-9OIL]{6})(?![A-Z0-9_-])",
+        "uncertainPattern": "[OIL]"
+      }
+    },
+    {
+      "name": "Prelude",
+      "aliasPattern": "PRELUDE"
+    },
+    {
+      "name": "Pye",
+      "aliasPattern": "\\bPYE\\b|CANTATA",
+      "modelPatterns": [
+        {
+          "pattern": "\\bHF\\s*12\\s*/\\s*SC\\b"
+        }
+      ]
+    },
+    {
+      "name": "Samsung",
+      "aliasPattern": "SAMSUNG"
+    },
+    {
+      "name": "LG",
+      "aliasPattern": "\\bLG\\b"
+    },
+    {
+      "name": "Ashdown",
+      "aliasPattern": "ASHDOWN"
+    },
+    {
+      "name": "Sequential Circuits",
+      "aliasPattern": "DRUMTRAKS|SEQUENTIAL"
+    },
+    {
+      "name": "Eltax",
+      "aliasPattern": "ELTAX"
+    },
+    {
+      "name": "QSC",
+      "aliasPattern": "\\bQSC\\b"
+    },
+    {
+      "name": "Shure",
+      "aliasPattern": "\\bSHURE\\b"
+    },
+    {
+      "name": "Mackie",
+      "aliasPattern": "MACKIE"
+    },
+    {
+      "name": "Sennheiser",
+      "aliasPattern": "SENNHEISER"
+    },
+    {
+      "name": "Electro-Voice",
+      "aliasPattern": "ELECTRO[\\s-]*VOICE"
+    },
+    {
+      "name": "Allen & Heath",
+      "aliasPattern": "ALLEN\\s*&\\s*HEATH"
+    }
+  ],
+  "fallbackAliases": [
+    {
+      "name": "Cerwin-Vega",
+      "aliasPattern": "\\bCERWIN[\\s–—-]*VEGA\\b"
+    },
+    {
+      "name": "Denon",
+      "aliasPattern": "\\bDENON\\b"
+    },
+    {
+      "name": "JBL",
+      "aliasPattern": "\\bJBL\\b"
+    },
+    {
+      "name": "Yamaha",
+      "aliasPattern": "\\bYAMAHA\\b"
+    },
+    {
+      "name": "Mark",
+      "aliasPattern": "\\b(?:PRELUDE|MARK)\\b"
+    }
+  ],
+  "fallbackModel": {
+    "pattern": "\\b(?:PMA[ -]?\\d+[A-Z]*|MG\\d{3}[A-Z]+|A550|(?:JBL\\s+)?XTREME(?:\\s+[234])?)\\b",
+    "stripPrefixPattern": "^JBL\\s+"
+  },
+  "legacySerial": {
+    "anchorPattern": "\\bCABINET\\s+SERIAL\\s+(?:NUMBER|NO\\.?)",
+    "cuePattern": "\\b(?:CABINET\\s+)?SERIAL\\s+(?:NUMBER|NO\\.?)\\s*[:#]?\\s*([A-Z])\\s*([0-9OIL]{6})(?![A-Z0-9_-])",
+    "uncertainPattern": "[OIL]"
+  }
+}

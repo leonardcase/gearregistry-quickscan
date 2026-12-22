@@ -1,0 +1,1 @@
+Third-party runtime and model assets are not included in this source-only candidate. See ../../THIRD-PARTY.md and run the verified local setup in the root README. Do not commit installed runtime binaries until the redistribution review is complete.

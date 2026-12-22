@@ -1,0 +1,9 @@
+{
+  "index-AqiXVqzE.js": "7166dec9328a97145f6042128cce947ed3bcf71fbf5c27c31c5b60ae0deea504",
+  "ort.wasm.bundle.min.mjs": "51bd7168175767324ab0acfcfc4ca94a096a3826e3ebac9ccc4f195eb865f8dd",
+  "ort-wasm-simd-threaded.mjs": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
+  "ort-wasm-simd-threaded.wasm": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+  "official_det.tar": "ff6ab415b0a6e0c488550f2fb5d5046f1719848df220b2dc21b56402a65bc05d",
+  "official_rec.tar": "1e13b22717b1edd89d4cde4fda272b6c17d5b505c97c2baea99da1a3a2d54b29",
+  "unpatched_index_sha256": "4f70b4542aba26608143e69d875e55d2dba38e067f2782e8741a34cb289ef069"
+}

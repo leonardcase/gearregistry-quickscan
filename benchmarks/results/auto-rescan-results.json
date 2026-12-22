@@ -1,0 +1,854 @@
+[
+  {
+    "id": 1,
+    "name": "Ensoniq DP4",
+    "truth": "DP-15079",
+    "ratio": 1.4,
+    "mode": "baseline",
+    "raw": [
+      "DP-15079"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 4,
+    "suggestion": {
+      "rect": [
+        0.08369749673207601,
+        0.33645708889431425,
+        0.09354249858856202,
+        0.04896082221137152
+      ],
+      "token": "DP-15079",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "DP-15079",
+        "score": 0.9981115385890007
+      }
+    ],
+    "direct": [
+      "DP-15079",
+      0.97847930341959
+    ]
+  },
+  {
+    "id": 1,
+    "name": "Ensoniq DP4",
+    "truth": "DP-15079",
+    "ratio": 1.4,
+    "mode": "rotation",
+    "raw": [
+      "DP-15079"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 4,
+    "suggestion": {
+      "rect": [
+        0.08369749673207601,
+        0.33645708889431425,
+        0.09354249858856202,
+        0.04896082221137152
+      ],
+      "token": "DP-15079",
+      "weak": false
+    },
+    "flipped": [
+      "OIUOSUa"
+    ],
+    "rescan": [
+      {
+        "text": "DP-15079",
+        "score": 0.9981115385890007
+      }
+    ],
+    "direct": [
+      "DP-15079",
+      0.97847930341959
+    ]
+  },
+  {
+    "id": 1,
+    "name": "Ensoniq DP4",
+    "truth": "DP-15079",
+    "ratio": 1.8,
+    "mode": "baseline",
+    "raw": [
+      "DP-15079"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 4,
+    "suggestion": {
+      "rect": [
+        0.08049187183380127,
+        0.33264749738905164,
+        0.09995375633239748,
+        0.05658002641465932
+      ],
+      "token": "DP-15079",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "DP-15079",
+        "score": 0.9886562749743462
+      }
+    ],
+    "direct": [
+      "DP-15079",
+      0.8720105364918709
+    ]
+  },
+  {
+    "id": 1,
+    "name": "Ensoniq DP4",
+    "truth": "DP-15079",
+    "ratio": 1.8,
+    "mode": "rotation",
+    "raw": [
+      "DP-15079"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 4,
+    "suggestion": {
+      "rect": [
+        0.08049187183380127,
+        0.33264749738905164,
+        0.09995375633239748,
+        0.05658002641465932
+      ],
+      "token": "DP-15079",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "DP-15079",
+        "score": 0.9886562749743462
+      }
+    ],
+    "direct": [
+      "DP-15079",
+      0.8720105364918709
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Denon wide",
+    "truth": "1102403825",
+    "ratio": 1.4,
+    "mode": "baseline",
+    "raw": [
+      "1102403825"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 29,
+    "suggestion": {
+      "rect": [
+        0.45738702138264975,
+        0.7287375139508928,
+        0.08911300659179684,
+        0.03197548130580352
+      ],
+      "token": "1102403825",
+      "weak": true
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "2403825",
+        "score": 0.9997175506183079
+      }
+    ],
+    "direct": [
+      "1102403825",
+      0.9992840349674225
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Denon wide",
+    "truth": "1102403825",
+    "ratio": 1.4,
+    "mode": "rotation",
+    "raw": [
+      "1102403825"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 29,
+    "suggestion": {
+      "rect": [
+        0.45738702138264975,
+        0.7287375139508928,
+        0.08911300659179684,
+        0.03197548130580352
+      ],
+      "token": "1102403825",
+      "weak": true
+    },
+    "flipped": [
+      "田",
+      "一"
+    ],
+    "rescan": [
+      {
+        "text": "2403825",
+        "score": 0.9997175506183079
+      }
+    ],
+    "direct": [
+      "1102403825",
+      0.9992840349674225
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Denon wide",
+    "truth": "1102403825",
+    "ratio": 1.8,
+    "mode": "baseline",
+    "raw": [
+      "1102403825"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 27,
+    "suggestion": {
+      "rect": [
+        0.45541595077514646,
+        0.7263206996372767,
+        0.09305508422851567,
+        0.0368091971261161
+      ],
+      "token": "1102403825",
+      "weak": true
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "1102403825",
+        "score": 0.9994006276130676
+      }
+    ],
+    "direct": [
+      "1102403825",
+      0.9928937554359436
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Denon wide",
+    "truth": "1102403825",
+    "ratio": 1.8,
+    "mode": "rotation",
+    "raw": [
+      "1102403825"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 27,
+    "suggestion": {
+      "rect": [
+        0.45541595077514646,
+        0.7263206996372767,
+        0.09305508422851567,
+        0.0368091971261161
+      ],
+      "token": "1102403825",
+      "weak": true
+    },
+    "flipped": [
+      "KS",
+      "40",
+      "7",
+      "田",
+      "一"
+    ],
+    "rescan": [
+      {
+        "text": "1102403825",
+        "score": 0.9994006276130676
+      }
+    ],
+    "direct": [
+      "1102403825",
+      0.9928937554359436
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Pioneer label",
+    "truth": "JLIL004480ER",
+    "ratio": 1.4,
+    "mode": "baseline",
+    "raw": [
+      "JLIL004480ER"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 2,
+    "suggestion": {
+      "rect": [
+        0.43747556632781126,
+        0.8318378231956844,
+        0.4531894938151042,
+        0.048445644996279826
+      ],
+      "token": "JLIL004480ER",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "JLIL 004480ER",
+        "score": 0.9648593847568219
+      },
+      {
+        "text": "RURRIRRIOURRIURIOORRRRU",
+        "score": 0.4169014536816141
+      }
+    ],
+    "direct": [
+      "JLILO0448OER",
+      0.9504509419202805
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Pioneer label",
+    "truth": "JLIL004480ER",
+    "ratio": 1.4,
+    "mode": "rotation",
+    "raw": [
+      "JLIL004480ER"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 2,
+    "suggestion": {
+      "rect": [
+        0.43747556632781126,
+        0.8318378231956844,
+        0.4531894938151042,
+        0.048445644996279826
+      ],
+      "token": "JLIL004480ER",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "JLIL 004480ER",
+        "score": 0.9648593847568219
+      },
+      {
+        "text": "RURRIRRIOURRIURIOORRRRU",
+        "score": 0.4169014536816141
+      }
+    ],
+    "direct": [
+      "JLILO0448OER",
+      0.9504509419202805
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Pioneer label",
+    "truth": "JLIL004480ER",
+    "ratio": 1.8,
+    "mode": "baseline",
+    "raw": [
+      "JLIL004480ER"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 2,
+    "suggestion": {
+      "rect": [
+        0.42856868636656,
+        0.8280274390811012,
+        0.4710033762981614,
+        0.05606641322544636
+      ],
+      "token": "JLIL004480ER",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "JLIL004480ER",
+        "score": 0.993209570646286
+      }
+    ],
+    "direct": [
+      "JLILO0448OER",
+      0.9344657907883326
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Pioneer label",
+    "truth": "JLIL004480ER",
+    "ratio": 1.8,
+    "mode": "rotation",
+    "raw": [
+      "JLIL004480ER"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 2,
+    "suggestion": {
+      "rect": [
+        0.42856868636656,
+        0.8280274390811012,
+        0.4710033762981614,
+        0.05606641322544636
+      ],
+      "token": "JLIL004480ER",
+      "weak": false
+    },
+    "flipped": [
+      "3)",
+      "口"
+    ],
+    "rescan": [
+      {
+        "text": "JLIL004480ER",
+        "score": 0.993209570646286
+      }
+    ],
+    "direct": [
+      "JLILO0448OER",
+      0.9344657907883326
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Revox B77",
+    "truth": "131430",
+    "ratio": 1.4,
+    "mode": "baseline",
+    "raw": [],
+    "contains": null,
+    "grouped": -1,
+    "groups": 4,
+    "suggestion": null,
+    "flipped": []
+  },
+  {
+    "id": 9,
+    "name": "Revox B77",
+    "truth": "131430",
+    "ratio": 1.4,
+    "mode": "rotation",
+    "raw": [
+      "131430"
+    ],
+    "contains": null,
+    "grouped": 0,
+    "groups": 4,
+    "suggestion": null,
+    "flipped": [
+      "PISTES",
+      "TRACK",
+      "SPUR",
+      "131430",
+      "7827 Löffingen",
+      "P",
+      "MKIl",
+      "Made in West Germany by",
+      "140",
+      "STUDER GmbH.",
+      "REVOX B 77",
+      "2",
+      "5",
+      "L",
+      "50"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Revox B77",
+    "truth": "131430",
+    "ratio": 1.8,
+    "mode": "baseline",
+    "raw": [],
+    "contains": null,
+    "grouped": -1,
+    "groups": 2,
+    "suggestion": null,
+    "flipped": []
+  },
+  {
+    "id": 9,
+    "name": "Revox B77",
+    "truth": "131430",
+    "ratio": 1.8,
+    "mode": "rotation",
+    "raw": [
+      "131430"
+    ],
+    "contains": null,
+    "grouped": 0,
+    "groups": 2,
+    "suggestion": null,
+    "flipped": [
+      "2",
+      "PISTES",
+      "TRACK",
+      "SPUR",
+      "131430",
+      "-7827 Löffingen",
+      "P",
+      "MKIl",
+      "Made in West Germany by",
+      "STUDER GmbH.",
+      "REVOX  B 77",
+      "L",
+      "8"
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Technics RS-M270X",
+    "truth": "CJ102816",
+    "ratio": 1.4,
+    "mode": "baseline",
+    "raw": [
+      "CJ102816"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 1,
+    "suggestion": {
+      "rect": [
+        0.4861441338857015,
+        0.4999382228851318,
+        0.33871945444742835,
+        0.15896626091003424
+      ],
+      "token": "CJ102816",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "CJ102816",
+        "score": 0.9938420280814171
+      }
+    ],
+    "direct": [
+      "CJ102816",
+      0.9956561625003815
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Technics RS-M270X",
+    "truth": "CJ102816",
+    "ratio": 1.4,
+    "mode": "rotation",
+    "raw": [
+      "CJ102816"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 1,
+    "suggestion": {
+      "rect": [
+        0.4861441338857015,
+        0.4999382228851318,
+        0.33871945444742835,
+        0.15896626091003424
+      ],
+      "token": "CJ102816",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "CJ102816",
+        "score": 0.9938420280814171
+      }
+    ],
+    "direct": [
+      "CJ102816",
+      0.9956561625003815
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Technics RS-M270X",
+    "truth": "CJ102816",
+    "ratio": 1.8,
+    "mode": "baseline",
+    "raw": [
+      "CJ102816"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 1,
+    "suggestion": {
+      "rect": [
+        0.4767779076894125,
+        0.48750035476684567,
+        0.35745216115315753,
+        0.18384209251403813
+      ],
+      "token": "CJ102816",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "CJ102816",
+        "score": 0.9973083585500717
+      }
+    ],
+    "direct": [
+      "CJ102816",
+      0.9677816927433014
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Technics RS-M270X",
+    "truth": "CJ102816",
+    "ratio": 1.8,
+    "mode": "rotation",
+    "raw": [
+      "CJ102816"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 1,
+    "suggestion": {
+      "rect": [
+        0.4767779076894125,
+        0.48750035476684567,
+        0.35745216115315753,
+        0.18384209251403813
+      ],
+      "token": "CJ102816",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "CJ102816",
+        "score": 0.9973083585500717
+      }
+    ],
+    "direct": [
+      "CJ102816",
+      0.9677816927433014
+    ]
+  },
+  {
+    "id": 13,
+    "name": "JBL Xtreme",
+    "truth": null,
+    "ratio": 1.4,
+    "mode": "baseline",
+    "raw": [],
+    "contains": null,
+    "grouped": -1,
+    "groups": 5,
+    "suggestion": null,
+    "flipped": []
+  },
+  {
+    "id": 13,
+    "name": "JBL Xtreme",
+    "truth": null,
+    "ratio": 1.4,
+    "mode": "rotation",
+    "raw": [],
+    "contains": null,
+    "grouped": -1,
+    "groups": 6,
+    "suggestion": null,
+    "flipped": [
+      "131cd",
+      "2",
+      "2"
+    ]
+  },
+  {
+    "id": 13,
+    "name": "JBL Xtreme",
+    "truth": null,
+    "ratio": 1.8,
+    "mode": "baseline",
+    "raw": [],
+    "contains": null,
+    "grouped": -1,
+    "groups": 3,
+    "suggestion": null,
+    "flipped": []
+  },
+  {
+    "id": 13,
+    "name": "JBL Xtreme",
+    "truth": null,
+    "ratio": 1.8,
+    "mode": "rotation",
+    "raw": [],
+    "contains": null,
+    "grouped": -1,
+    "groups": 3,
+    "suggestion": null,
+    "flipped": [
+      "830",
+      "2",
+      "2"
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Yamaha KX-E300",
+    "truth": "S172334Y0",
+    "ratio": 1.4,
+    "mode": "baseline",
+    "raw": [
+      "SER.NO. S172334Y0"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 2,
+    "suggestion": {
+      "rect": [
+        0.5921267026265462,
+        0.6321523305020591,
+        0.16260868835449216,
+        0.049700115824854646
+      ],
+      "token": "S172334Y0",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "SER.NO. S172334Y0",
+        "score": 0.9551172922639286
+      }
+    ],
+    "direct": [
+      "SER.NO. S172334YO",
+      0.9482615695280188
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Yamaha KX-E300",
+    "truth": "S172334Y0",
+    "ratio": 1.4,
+    "mode": "rotation",
+    "raw": [
+      "SER.NO. S172334Y0"
+    ],
+    "contains": true,
+    "grouped": 0,
+    "groups": 2,
+    "suggestion": {
+      "rect": [
+        0.5921267026265462,
+        0.6321523305020591,
+        0.16260868835449216,
+        0.049700115824854646
+      ],
+      "token": "S172334Y0",
+      "weak": false
+    },
+    "flipped": [
+      "0",
+      "D",
+      "A"
+    ],
+    "rescan": [
+      {
+        "text": "SER.NO. S172334Y0",
+        "score": 0.9551172922639286
+      }
+    ],
+    "direct": [
+      "SER.NO. S172334YO",
+      0.9482615695280188
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Yamaha KX-E300",
+    "truth": "S172334Y0",
+    "ratio": 1.8,
+    "mode": "baseline",
+    "raw": [],
+    "contains": null,
+    "grouped": -1,
+    "groups": 2,
+    "suggestion": {
+      "rect": [
+        0.5892469482421875,
+        0.6283416530402132,
+        0.1683682607014975,
+        0.057321660004845044
+      ],
+      "token": "S172334YO",
+      "weak": false
+    },
+    "flipped": [],
+    "rescan": [
+      {
+        "text": "SER. NO. S172334YO",
+        "score": 0.9381300409634908
+      }
+    ],
+    "direct": [
+      "SER.NO. S172334Y0",
+      0.9342760058010325
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Yamaha KX-E300",
+    "truth": "S172334Y0",
+    "ratio": 1.8,
+    "mode": "rotation",
+    "raw": [],
+    "contains": null,
+    "grouped": -1,
+    "groups": 2,
+    "suggestion": {
+      "rect": [
+        0.5892469482421875,
+        0.6283416530402132,
+        0.1683682607014975,
+        0.057321660004845044
+      ],
+      "token": "S172334YO",
+      "weak": false
+    },
+    "flipped": [
+      "D",
+      "O",
+      "中"
+    ],
+    "rescan": [
+      {
+        "text": "SER. NO. S172334YO",
+        "score": 0.9381300409634908
+      }
+    ],
+    "direct": [
+      "SER.NO. S172334Y0",
+      0.9342760058010325
+    ]
+  }
+]
