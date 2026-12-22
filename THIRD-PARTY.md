@@ -1,26 +1,21 @@
-# Dependency provenance and public-release boundary
+# Dependency provenance and release boundary
 
-The original project code is separate from the runtime and model files. In the private runnable review package, the following assets are present. In the public-source candidate, generated runtime assets are excluded; install an authorized exact local copy with the provided script and verify the SHA-256 manifest.
+Quick Scan 0.3 is a source-only release candidate. Its repository does not distribute generated vendor runtime/model binaries; `npm run setup` fetches pinned public upstream sources and creates the local runtime. The old 0.1/0.2 exact-bundle installer remains only for historical reproducibility.
 
-| Dependency | Version / identity | Upstream |
-|---|---|---|
-| PaddleOCR.js | 0.4.2, browser demo bundle with local Quick Scan patches | [PaddleOCR official repository](https://github.com/PaddlePaddle/PaddleOCR), [browser deployment docs](https://www.paddleocr.ai/latest/en/version3.x/inference_deployment/cross_platform/browser.html), [SDK npm package](https://www.npmjs.com/package/@paddleocr/paddleocr-js/v/0.4.2) |
-| PaddleOCR | PP-OCRv6 Tiny detection and recognition ONNX weights, repacked to model/config only | [official model documentation](https://www.paddleocr.ai/latest/en/version3.x/inference_deployment/cross_platform/browser.html) |
-| ONNX Runtime Web | 1.31.1, CPU-only WASM | [ONNX Runtime](https://github.com/microsoft/onnxruntime) |
-| OpenCV.js | OpenCV 4.10.0, @techstark/opencv-js | [OpenCV.js package source](https://github.com/TechStark/opencv-js) |
-| Clipper | clipper-lib, embedded version 6.4.2.2 | [clipper-lib npm](https://www.npmjs.com/package/clipper-lib) |
-| js-yaml | major version 4, exact version needs confirmation | [js-yaml](https://github.com/nodeca/js-yaml) |
+| Dependency | Pin | Upstream |
+| --- | --- | --- |
+| PaddleOCR.js | npm 0.4.2; release source gitHead e5046169b225bcdfbe25d45b4e809ff0f1a69c2c | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR/tree/e5046169b225bcdfbe25d45b4e809ff0f1a69c2c/paddleocr-js) |
+| PP-OCRv6 Tiny detector/recognizer | Official ONNX tar archives; SHA-256 identical to original prototype | [PaddleOCR browser documentation](https://www.paddleocr.ai/latest/en/version3.x/inference_deployment/cross_platform/browser.html); [detector model card](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx), [recognizer model card](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx) |
+| ONNX Runtime Web | 1.31.1, CPU WASM; license/notices pinned to release commit 6af1a932e2286d5c58166085d24c68783033edee | [ONNX Runtime](https://github.com/microsoft/onnxruntime/tree/6af1a932e2286d5c58166085d24c68783033edee) |
+| OpenCV.js | @techstark/opencv-js 4.10.0-release.1 | [OpenCV.js](https://github.com/TechStark/opencv-js) |
+| Clipper | clipper-lib 6.4.2 | [npm](https://www.npmjs.com/package/clipper-lib/v/6.4.2) |
+| js-yaml | 4.1.1 | [js-yaml](https://github.com/nodeca/js-yaml) |
+| Build tool | esbuild 0.25.12 | [esbuild](https://github.com/evanw/esbuild) |
 
-The main PaddleOCR and OpenCV projects use Apache-2.0, and ONNX Runtime uses MIT. These top-level identifications alone do not demonstrate all redistribution obligations are met. The minified browser bundle contains dependencies whose individual notices and exact versions must be checked, as do the compiled WASM transitive libraries and model redistribution terms. The private bundle's existing NOTICES.txt is an incomplete starting inventory.
+The npm package integrity pins and complete resolved dependency versions are in `tools/runtime/package-lock.json`. `tools/setup-runtime.py` pins the GitHub source archive, model archives and license/notice downloads by SHA-256. `tools/runtime/patch-source.py` applies the source modifications to the exact SDK, checks expected anchors and identifies changes; `tools/runtime/build.mjs` builds the local browser SDK. `tools/runtime-rebuild-sha256.json` verifies the generated SDK; `tools/runtime-sha256.json` preserves the historic runtime/model hashes.
 
-The local environment could not download the upstream npm metadata and package archives to collect and validate the full notices. The network permission review timed out; this does not indicate the dependency is unsafe. Do not publish the bundled SDK/runtime/model files until that check is complete. Alternatively, complete and test a documented setup that builds from pinned upstream package source and downloads verified model weights.
+PaddleOCR and the model cards declare Apache-2.0; OpenCV.js's package includes Apache-2.0 license text. ONNX Runtime is MIT; Clipper declares the Boost Software License 1.0; js-yaml is MIT. Setup collects the upstream PaddleOCR license, exact ORT license and ThirdPartyNotices.txt, the Boost license, Clipper attribution and available license/notice files for the pinned npm dependencies at `dist/paddle/third-party-notices/`. The generated bundle's esbuild legal-comment file is also kept locally. The source-level Quick Scan changes do not redistribute a prebuilt SDK.
 
-The exact tested runtime asset hashes are stored in tools/runtime-sha256.json; tools/install-runtime.py verifies every asset and applies the reproducible SDK patch when given the matching unpatched bundle. Local runtime reconstruction was checked against the original deployed bytes, but a fresh public-only installation from upstream network sources has not yet been validated. No public demo should be advertised as ready until that is done.
+This source-only workflow avoids redistributing the third-party binaries. Any separate distribution of the generated browser SDK, the OpenCV/WASM files, or model archive requires confirming the applicable additional third-party notices, including transitive libraries in the compiled OpenCV.js runtime. The license and notice inventory is not a claim that a redistributed binary package has received a complete legal audit. Do not commit generated runtime, cache or node_modules.
 
-The model archive URLs identified by the bundled SDK are:
-- https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv6_tiny_det_onnx_infer.tar
-- https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv6_tiny_rec_onnx_infer.tar
-
-These upstream archives are not necessarily byte-identical to the local repacked archives, so the install script deliberately does not accept a different digest.
-
-See benchmarks/IMAGE-CREDITS.md for the licenses and attribution of the eight included public photographs and their reference crops.
+The eight public sample photographs and their reference crops retain the separately listed licenses in [benchmarks/IMAGE-CREDITS.md](benchmarks/IMAGE-CREDITS.md).

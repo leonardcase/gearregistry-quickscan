@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3 — Reproducible source-only public beta candidate
+
+- Introduce `npm run setup`, with pinned upstream SDK source, npm dependency lock, source-level OCR modifications and checksum-verified Tiny model and CPU WASM assets.
+- The new browser SDK preserves crop evidence, raw CTC confidences and orientation correction without relying on the original minified demo bundle.
+- Rebuild confirmed in a separate source-only copy; all existing automated tests passed, and eight original sample photographs were scanned in the browser.
+- No generated vendor runtime, model binaries, private photo assets or credentials tracked.
+- Show a compact green readiness indicator in the footer and measure background warmup separately from scan latency. Keep scan timings and individual OCR box previews in independent disclosures.
+- Add the Apache-2.0 project license and attribution notice; retain separate upstream and photograph licenses.
+
 ## 0.2.0 — Separate cross-industry extension candidate
 
 An independent AI worker tested two previously unsupported Oakworks sample

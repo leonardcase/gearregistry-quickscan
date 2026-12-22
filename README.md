@@ -1,10 +1,10 @@
-# GearRegistry Quick Scan — 0.2 release candidate
+# GearRegistry Quick Scan — 0.3 release candidate
 
 Privacy-first, browser-local equipment-label OCR: photograph an equipment label and review editable make, model and serial-number suggestions with the actual text crops directly above the fields.
 
 **Designed by Leonard Case, developed and tested in collaboration with ChatGPT.**
 
-Version 0.2 adds the independently tested Oakworks extension and generic regex capture groups for explicitly labeled serials in combined OCR boxes. See [CHANGELOG.md](CHANGELOG.md).
+Version 0.3 reconstructs the browser OCR runtime entirely from pinned public upstream sources, retaining the independently tested Oakworks extension and generic serial capture groups from 0.2. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Why
 
@@ -12,23 +12,21 @@ Reading tiny, crowded equipment labels and typing long serial numbers is difficu
 
 ## Run the demo
 
-Requirements: a recent browser with WebAssembly, Python 3, and an authorized exact copy of the runtime/model assets (see [dependency provenance](THIRD-PARTY.md)). Run the setup from the repository root before serving the demo. The regression tests do not require these assets.
+Requirements: recent browser with WebAssembly, Node.js 20.11 or newer, npm, Python 3.9 or newer, curl and an internet connection for setup. Run from the repository root:
 
 ```sh
-python3 tools/install-runtime.py /path/to/authorized/runtime-assets
+npm run setup
+npm test
+npm run serve
 ```
 
-This script validates the original or already-patched bundle, applies the recorded patch if needed, and checks the installed files. A private runnable review package exists separately; a clean install directly from upstream network sources has not yet been validated.
-
-```sh
-python3 -m http.server 8000 --directory dist
-```
+Setup downloads the pinned PaddleOCR source commit, official Tiny ONNX archives, ONNX Runtime Web and npm build dependencies. It applies the source patch, builds a browser-local SDK and verifies all critical runtime hashes before installing the generated assets. No private bundle or API key is required. The first setup downloads a roughly 111 MB source archive; later runs reuse the verified cache. Generated files and dependencies are ignored by Git. See [dependency provenance](THIRD-PARTY.md).
 
 Open http://localhost:8000, choose a photo, and wait for the model to finish reading. Try one of the attributed images in `benchmarks/dist/images/`, or `benchmarks/fender.jpg`. When hosted via HTTPS, a mobile browser can use its normal photo/file picker. Keep a sharp photo with good lighting; use a second photo when uncertain. No API key or server-side recognition is required. All model assets load from the same site; photo processing stays within the browser.
 
 ## Architecture and design decisions
 
-- **JavaScript ES modules + HTML/CSS**; no client framework or build step.
+- **JavaScript ES modules + HTML/CSS**; no client framework. The source-only setup builds the SDK; the application itself needs no framework build.
 - **PaddleOCR PP-OCRv6 Tiny**, ONNX Runtime Web (WASM, single thread) and OpenCV.js. Preload the model while waiting for a photograph.
 - Run detection twice with 1.8 and 1.4 unclip ratios. Extra padding sometimes recovers clipped character strokes; tighter boxes avoid merging crowded text.
 - Rectify perspective for each detected quadrilateral. Compare opposite orientations, then use nearby aligned text as corroboration. Retry small angles on conflicted crops when justified. Conditionally rotate and redetect a compact cluster of sideways label text, mapping its coordinates back to the original image.
@@ -47,7 +45,8 @@ Open http://localhost:8000, choose a photo, and wait for the model to finish rea
 | `dist/orientation.js`, `rotated-region.js` | Orientation voting, conditional quarter-turn region pass and coordinate-preserving merge |
 | `dist/timing.js` | Scan timing instrumentation |
 | `dist/app.js` | UI and orchestration |
-| `tools/patch-paddle.py` | Documented changes to original Apache-licensed PaddleOCR.js bundle |
+| `tools/setup-runtime.py`, `tools/runtime/` | Download and verify pinned upstream assets; apply OCR source patch and rebuild SDK |
+| `tools/patch-paddle.py`, `tools/install-runtime.py` | Historical 0.1/0.2 exact-bundle reconstruction (not needed for 0.3) |
 | `tests/` | JavaScript regression tests using recorded native OCR observations and synthetic cases |
 | `benchmarks/` | Python/Node experiments and licensed photographs |
 
@@ -61,14 +60,14 @@ See [the benchmark README](benchmarks/README.md) for the exact commands, the dat
 npm test
 ```
 
-The benchmark set was used while developing rules; it is not an independent production accuracy estimate. The demo has been exercised in desktop and iPhone browsers. In individual warm Revox tests, upright scans were 1.59 s on Mac and 1.64 s on iPhone; the original sideways photo took 2.17 s on iPhone, including a 280 ms rotated-region pass. The latest iPhone test confirmed B 77 MKII in the original orientation. These are individual runs, not statistical performance estimates. Android hardware, barcode decoding, GearRegistry integration and real inventory workflow impact still need validation. The tool does not authenticate a serial or register equipment automatically.
+The 0.3 clean upstream setup rebuilt the byte-identical new SDK from a separate source-only copy on Linux and all regression tests passed. Actual browser scans of eight attributed photos are documented in [0.3 rebuild verification](REBUILD-VERIFICATION.md). The benchmark set was used while developing rules; it is not an independent production accuracy estimate. The demo has been exercised in desktop and iPhone browsers. In individual warm Revox tests, upright scans were 1.59 s on Mac and 1.64 s on iPhone; the original sideways photo took 2.17 s on iPhone, including a 280 ms rotated-region pass. The latest iPhone test confirmed B 77 MKII in the original orientation. These are individual runs, not statistical performance estimates. The scan disclosure separately reports full model warmup, including SDK loading, cached or downloaded model assets and WASM initialization, and time to readiness after page navigation. Warmup overlaps photo selection; only remaining model wait is counted in scan time. Android hardware, barcode decoding, GearRegistry integration and real inventory workflow impact still need validation. The tool does not authenticate a serial or register equipment automatically.
 
 See [the brief portfolio case study](CASE-STUDY-BRIEF.md) or [the detailed engineering case study](CASE-STUDY.md) for the design rationale and observed measurements. Manufacturer names, aliases, model and serial rules now live in editable [brand-rules.json](dist/brand-rules.json); see [the configuration guide](BRAND-RULES.md).
 
-## Credits and proposed licensing
+## Credits and licensing
 
 Designed by Leonard Case. Developed and tested in collaboration with ChatGPT, including code implementation, test harnesses and OCR evaluation. Upstream model and software: [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), [OpenCV.js](https://github.com/TechStark/opencv-js), and [ONNX Runtime](https://github.com/microsoft/onnxruntime). See [vendor notices](dist/paddle/NOTICES.txt) and [photo attribution](benchmarks/IMAGE-CREDITS.md).
 
-Proposed project-code license: Apache-2.0. Photos and derived crops retain their own licenses listed in IMAGE-CREDITS.md. Third-party code and models retain their upstream terms.
+Copyright (c) 2026 Leonard Case. The original project code is licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution. Photos and derived crops retain their own licenses listed in [IMAGE-CREDITS.md](benchmarks/IMAGE-CREDITS.md). Third-party code and models retain their upstream terms.
 
-**Release candidate for review, not yet published.** This source-only candidate excludes generated vendor runtime and model binaries, which must not be committed until transitive third-party notices and model redistribution terms are verified. The project-code copyright and Apache-2.0 proposal also require owner approval.
+**Source-only release candidate for review.** The project excludes generated vendor runtime and model binaries. Setup retrieves them locally from their original publishers and collects dependency notices. Redistribution of generated bundles is not part of this release; see THIRD-PARTY.md. Public release follows verification of the source-only setup and approval of the repository contents.

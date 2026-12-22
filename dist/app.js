@@ -1,4 +1,4 @@
-import {warm,scan} from './engine.js';
+import {warm,scan,warmupInfo} from './engine.js';
 import {displayTime,timingLedger} from './timing.js';
 import {rotatedRegion} from './orientation.js';
 import {regionCanvas,mapRotatedItems,mergeRotatedBoxes,supplementFields} from './rotated-region.js';
@@ -8,7 +8,15 @@ const $=id=>document.getElementById(id);
 const picker=$('photo'),status=$('status'),view=$('photoView'),wrap=$('imageWrap');
 let seq=0, running=false, pending=null, photoLoaded=false;
 function state(text){status.textContent=text}
-warm().then(()=>{if(!photoLoaded)state('Ready. Choose a photo to scan automatically.')}).catch(()=>{if(!photoLoaded)state('OCR could not preload. Select a photo to retry.')});
+function modelStatus(message,kind,label){const el=$('modelStatus');el.textContent=message;el.dataset.state=kind;el.setAttribute('aria-label',label);el.title=label}
+function warmWithStatus(){
+ const prior=warmupInfo().at(-1);if(prior&&prior.ready!==null&&!prior.failed)return warm();
+ modelStatus('','warming','OCR model warming up');
+ return warm().then(value=>{
+  const last=warmupInfo().at(-1);const elapsed=(last.ms/1000).toFixed(2)+' s';modelStatus(elapsed,'ready','OCR model ready in '+elapsed);return value;
+ },error=>{modelStatus('Retry needed','failed','OCR model could not load; retry when selecting a photo');throw error});
+}
+warmWithStatus().then(()=>{if(!photoLoaded)state('Choose a photo to scan automatically.')}).catch(()=>{if(!photoLoaded)state('OCR could not preload. Select a photo to retry.')});
 function picture(box){
  const el=document.createElement('div');el.className='evidence';
  if(box?.preview){let im=document.createElement('img');im.src=box.preview;im.alt='Detected text crop';el.append(im)}
@@ -97,6 +105,17 @@ function showTiming(ledger,closeAttempted,allPasses,rotationAttempted){
  for(const r of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=r.label;dd.textContent=displayTime(r.ms)+(r.failed?' (failed)':'');dl.append(dt,dd);}
  const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent='Total scan';dd.textContent=displayTime(total);dl.append(dt,dd);
  details.replaceChildren(dl);
+ const warmups=warmupInfo(),latest=warmups.at(-1);
+ if(latest){
+  const heading=document.createElement('h4');heading.textContent='Model warmup (once per page)';
+  const warmRows=document.createElement('dl');warmRows.className='timingList';
+  const warmEntries=[...latest.rows.map(r=>[r.label,displayTime(r.ms)]),
+   ['Ready from page navigation',displayTime(latest.ready??0)],
+   ...(warmups.length>1?[['Failed warmup attempts',String(warmups.filter(r=>r.failed).length)]]:[]),
+   ['Total successful warmup',displayTime(latest.ms)]];
+  for(const [label,value] of warmEntries){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;warmRows.append(dt,dd)}
+  details.append(heading,warmRows);
+ }
  const all=allPasses.flat(),count=all.filter(i=>i.regional).length,unitCount=all.filter(i=>i.unitClue).length,retries=all.reduce((a,i)=>a+(i.angleRetry||0),0),ms=all.reduce((a,i)=>a+(i.angleMs||0),0);
  const note=document.createElement('p');note.className='small';note.textContent='Regional orientation corrections: '+count+' · Electrical-unit clues: '+unitCount+' · Fine-angle retries: '+retries+(retries?' ('+displayTime(ms)+', included in OCR pass timings)':'');details.append(note);
 }
@@ -105,10 +124,10 @@ async function process(file,token){
  const ledger=timingLedger();
  let closeAttempted=false,rotationAttempted=false,rotationUsed=false;const allPasses=[];
  try{
-  photoLoaded=true;$('results').hidden=true;$('details').open=false;$('mainTimings').hidden=true;
+  photoLoaded=true;$('results').hidden=true;$('details').open=false;$('timingDisclosure').open=false;$('mainTimings').hidden=true;
   state('Loading your photo…');img=await ledger.measure('Image preparation',()=>decode(file));if(token!==seq)return;
   draw(img);state('Reading label and automatically straightening text…');
-  await ledger.measure('Model wait after photo selection',()=>warm());if(token!==seq)return;
+  await ledger.measure('Model wait after photo selection',()=>warmWithStatus());if(token!==seq)return;
   const wide=await ledger.measure('Expanded full image',()=>scan(img,1.8));if(token!==seq)return;allPasses.push(wide.items);
   draw(img,wide.items);state('Checking the text with standard-size boxes…');
   let normal;

@@ -4,7 +4,7 @@ This directory preserves the native CPU experiments that informed the browser de
 
 ## Reproduce
 
-From this directory, with Python 3 and Node.js installed:
+From the repository root, run `npm run setup` first to install the verified official model archives. Then, from this directory, with Python 3 and Node.js installed:
 
 ```sh
 python3 -m venv .venv

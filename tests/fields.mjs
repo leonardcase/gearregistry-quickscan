@@ -40,6 +40,22 @@ await assert.rejects(()=>ledger.measure('failed',()=>{clock=42;throw new Error('
 clock=50;assert.deepEqual(ledger.rows,[{label:'prep',ms:12,failed:false},{label:'failed',ms:30,failed:true}]);
 assert.equal(ledger.total(),50);assert.equal(displayTime(1210),'1.21 s');assert.equal(displayTime(12.3),'12 ms');
 console.log('Scan timing instrumentation tests passed');
+const {createWarmup}=await import('../dist/timing.js');
+let wc=0,calls=0,fail=true;
+const tracker=createWarmup(async l=>{
+ calls++;
+ await l.measure('SDK',()=>{wc+=100});
+ return l.measure('Init',()=>{wc+=200;if(fail)throw new Error('retry');return 'reader'});
+},()=>wc);
+const attempt=tracker.warm();assert.equal(attempt,tracker.warm());
+await assert.rejects(attempt,/retry/);assert.equal(tracker.info()[0].failed,true);
+fail=false;const retry=tracker.warm();assert.equal(retry,tracker.warm());
+assert.equal(await retry,'reader');wc+=1000;assert.equal(await tracker.warm(),'reader');
+assert.equal(calls,2);assert.equal(tracker.info().length,2);
+assert.equal(tracker.info()[1].ms,300);assert.equal(tracker.info()[1].ready,600);
+assert.deepEqual(tracker.info()[1].rows.map(r=>r.ms),[100,200]);
+console.log('Warmup timing, shared initialization and retry tests passed');
+
 const {regionalOverrides,chooseFineRead}=await import('../dist/orientation.js');
 let changes=[];
 for(const row of rows){

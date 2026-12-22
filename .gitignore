@@ -17,3 +17,8 @@ dist/paddle/*.js
 dist/paddle/*.mjs
 dist/paddle/*.wasm
 dist/paddle/*.tar
+
+tools/runtime/.work/
+tools/runtime/node_modules/
+dist/paddle/quickscan-sdk.mjs.LEGAL.txt
+dist/paddle/third-party-notices/

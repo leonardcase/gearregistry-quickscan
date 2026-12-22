@@ -1,10 +1,12 @@
 {
   "name": "gearregistry-quickscan",
-  "version": "0.2.0-rc.1",
+  "version": "0.3.0",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "test": "node tests/fields.mjs && node tests/orientation-pipeline.mjs && node tests/oakworks.mjs",
-    "serve": "python3 -m http.server 8000 --directory dist"
+    "serve": "python3 -m http.server 8000 --directory dist",
+    "setup": "python3 tools/setup-runtime.py"
   }
 }
