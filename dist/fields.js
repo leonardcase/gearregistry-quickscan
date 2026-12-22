@@ -76,6 +76,17 @@ function serialCandidate(items,w,h,brand,model,rules){
  // A model-scoped pattern is a tentative candidate, not manufacturer proof.
  for(const rule of config?.serialFallbacks??[]){
   if(!pattern(rule.modelPattern).test(model))continue;
+  if(rule.captureGroup!==undefined){
+   const candidates=[];
+   for(const box of items){
+    if(!Number.isFinite(box.score)||box.score<rule.minScore)continue;
+    const re=new RegExp(rule.tokenPattern,'gi');
+    for(const match of box.text.trim().matchAll(re)){const value=canon(match[rule.captureGroup]);if(value)candidates.push({value,box,method:rule.method});}
+   }
+   if(candidates.length===1)return candidates[0];
+   if(candidates.length>1)return {ambiguous:true,box:candidates[0].box};
+   continue;
+  }
   const candidates=items.filter(i=>pattern(rule.tokenPattern).test(i.text.trim())&&i.score>=rule.minScore);
   if(candidates.length===1)return {value:canon(candidates[0].text),box:candidates[0],method:rule.method};
  }
@@ -116,9 +127,10 @@ export function fields(expanded,standard,w,h,rules=brandRules){
  let model=selected.model;let modelNote=model?'Check the detected model.':'No reliable model found.';
  if(a.model&&b.model&&canon(a.model)!==canon(b.model)&&canon(a.model).length===canon(b.model).length){model=Array.from(canon(a.model)).map((x,i)=>x===canon(b.model)[i]?x:'_').join('');modelNote='Model reads disagree; uncertain characters left blank (_).'}
  let p=serialCandidate(expanded,w,h,brand,model,rules),q=serialCandidate(standard,w,h,brand,model,rules);
- if(p&&!q)q=sameSpotCandidate(standard,p);
- if(q&&!p)p=sameSpotCandidate(expanded,q);
- return {brand:{value:brand,box:a.brandBox||b.brandBox,note:brand?'Check the detected maker.':'No reliable maker found.'},model:{value:model,box:selected.modelBox,extra:selected.modelExtra,note:modelNote},serial:reconcile(p,q)};
+ const captureScoped=(manufacturer(brand,rules)?.serialFallbacks??[]).some(r=>r.captureGroup!==undefined&&pattern(r.modelPattern).test(model));
+ if(!captureScoped){if(p&&!q)q=sameSpotCandidate(standard,p);if(q&&!p)p=sameSpotCandidate(expanded,q);}
+ const serial=p?.ambiguous||q?.ambiguous?{value:'',box:(p?.ambiguous?p:q).box,note:'Multiple explicit serial-number candidates; review detected text'}:reconcile(p,q);
+ return {brand:{value:brand,box:a.brandBox||b.brandBox,note:brand?'Check the detected maker.':'No reliable maker found.'},model:{value:model,box:selected.modelBox,extra:selected.modelExtra,note:modelNote},serial};
 }
 
 // Explicit user choice: preserve the editable raw text verbatim (apart from surrounding whitespace).

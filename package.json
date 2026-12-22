@@ -1,10 +1,10 @@
 {
   "name": "gearregistry-quickscan",
-  "version": "0.1.0-rc.2",
+  "version": "0.2.0-rc.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/fields.mjs && node tests/orientation-pipeline.mjs",
+    "test": "node tests/fields.mjs && node tests/orientation-pipeline.mjs && node tests/oakworks.mjs",
     "serve": "python3 -m http.server 8000 --directory dist"
   }
 }

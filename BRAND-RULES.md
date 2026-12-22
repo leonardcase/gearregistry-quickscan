@@ -51,3 +51,10 @@ serial guarantee. Add tests before relying on a new rule.
 Run `node tests/fields.mjs` and `node tests/orientation-pipeline.mjs`. The
 field tests include a new hypothetical manufacturer configured without
 adding JavaScript and the existing label fixtures.
+
+Version 0.2 supports optional `captureGroup` on a serial fallback. This
+selects a numbered regex capture rather than the entire recognized text box.
+The original box is preserved as evidence, and multiple qualified occurrences
+produce a blank serial rather than choosing one. A model-scoped rule can
+therefore match an explicit label within a combined OCR line, as in Oakworks'
+`Ser#:` labels. See the Oakworks test and the JSON entry.

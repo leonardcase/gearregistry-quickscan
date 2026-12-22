@@ -16,7 +16,7 @@ export function validateRules(data){
   pattern(maker.aliasPattern);
   for(const r of maker.modelPatterns??[]){pattern(r.pattern);for(const p of r.fallbackEvidencePatterns??[])pattern(p);if(r.extraPattern)pattern(r.extraPattern);}
   for(const r of maker.joinedModels??[]){if(!Array.isArray(r.parts)||r.parts.length!==2||typeof r.value!=='string')throw new Error('Joined model requires exactly two parts and a value');r.parts.forEach(pattern);pattern(r.combinedPattern);}
-  for(const r of maker.serialFallbacks??[]){pattern(r.modelPattern);pattern(r.tokenPattern);if(!Number.isFinite(r.minScore)||r.minScore<0||r.minScore>1)throw new Error('Invalid serial confidence threshold');}
+  for(const r of maker.serialFallbacks??[]){pattern(r.modelPattern);pattern(r.tokenPattern);if(!Number.isFinite(r.minScore)||r.minScore<0||r.minScore>1)throw new Error('Invalid serial confidence threshold');if(Object.hasOwn(r,'captureGroup')){if(!Number.isSafeInteger(r.captureGroup)||r.captureGroup<1)throw new Error('Serial captureGroup must be a positive integer');const slots=new RegExp('(?:'+r.tokenPattern+')|','i').exec('').length-1;if(r.captureGroup>slots)throw new Error('Serial captureGroup does not exist in tokenPattern');}}
   for(const r of maker.serialExclusions??[]){pattern(r.modelPattern);pattern(r.textPattern);}
   if(maker.revision){const r=maker.revision;[r.modelPattern,r.separateSuffixPattern,r.basePattern,r.extensionPattern].forEach(pattern);if(!Number.isFinite(r.minSuffixScore)||!r.suffixMap||Object.values(r.suffixMap).some(v=>typeof v!=='string'))throw new Error('Invalid revision rule');}
   if(maker.legacyModel)pattern(maker.legacyModel.pattern);

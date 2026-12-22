@@ -1,8 +1,10 @@
-# GearRegistry Quick Scan
+# GearRegistry Quick Scan — 0.2 release candidate
 
 Privacy-first, browser-local equipment-label OCR: photograph an equipment label and review editable make, model and serial-number suggestions with the actual text crops directly above the fields.
 
 **Designed by Leonard Case, developed and tested in collaboration with ChatGPT.**
+
+Version 0.2 adds the independently tested Oakworks extension and generic regex capture groups for explicitly labeled serials in combined OCR boxes. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Why
 
