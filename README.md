@@ -6,6 +6,10 @@ Privacy-first, browser-local equipment-label OCR: photograph an equipment label 
 
 Version 0.3 reconstructs the browser OCR runtime entirely from pinned public upstream sources, retaining the independently tested Oakworks extension and generic serial capture groups from 0.2. See [CHANGELOG.md](CHANGELOG.md).
 
+## Security and usage limitations
+
+Quick Scan is an experimental prototype, not a security-audited production component. The runtime has pinned dependencies, including a YAML parser with [published security advisories](https://github.com/advisories/GHSA-h67p-54hq-rp68). Model assets are sourced from verified, trusted files. Dependency updates, image resource limits, and browser network-policy enforcement are planned for a future release.
+
 ## Why
 
 Reading tiny, crowded equipment labels and typing long serial numbers is difficult, especially for users with dyslexia. A small recognition error can make an inventory entry unusable. Quick Scan prioritizes a correctable suggestion backed by visual evidence over a confident-looking guess. This is an experimental standalone component of GearRegistry, not the inventory management or rental application itself.
