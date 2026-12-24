@@ -2,6 +2,8 @@ import {suggestPaddleArea,serialToken} from './paddle-area.js';
 import {parse} from './parse.js';
 export const canon=s=>String(s??'').normalize('NFKC').toUpperCase().replace(/[‐‑–—]/g,'-').replace(/\s+/g,'');
 import {brandRules,manufacturer,pattern} from './brand-rules.js';
+import {identifyBrand} from './brand-evidence.js';
+import {labelRelation} from './label-geometry.js';
 const findBox=(items,token)=>items.filter(x=>token&&canon(x.text).includes(canon(token))).sort((a,b)=>b.score-a.score)[0]??null;
 
 // Revision markings may be on the same line or an adjacent crop.
@@ -40,9 +42,9 @@ export function revisionExtension(brand,short,long,rules=brandRules){
 
 const identify=(items,rules)=>{
  const text=items.map(x=>x.text).join('\n');
- const match=rules.manufacturers.find(r=>pattern(r.aliasPattern).test(text));
- const maker=match?.name??parse(text,rules).brand??'';
- const box=match?items.find(x=>pattern(match.aliasPattern).test(x.text)):null;
+ const evidence=identifyBrand(items,rules);
+ const maker=evidence?.name??'';
+ const box=evidence?.box??null;
  const config=manufacturer(maker,rules);
  let m='',source=null,extra=null;
  if(config?.revision){const candidate=revisionModel(items,config.revision);if(candidate){m=candidate.value;source=candidate.box;extra=candidate.extra;}}
@@ -66,8 +68,24 @@ const identify=(items,rules)=>{
    if(v&&/\d/.test(v[1])&&!/^\d+(?:V|W|HZ)$/i.test(v[1])){m=v[1].toUpperCase();source=i;break;}
   }
  }
+ if(!m){
+  const choices=[];
+  for(const cue of items){
+   if(!/^\s*(?:MODEL(?:L)?(?:\s*(?:NO\.?|NUMBER))?|MOD\.)\s*[:.#-]*\s*$/i.test(cue.text)||cue.score<.65)continue;
+   for(const box of items){
+    const v=box.text.trim();
+    if(box===cue||box.score<.72||!/^[A-Z0-9][A-Z0-9._/() -]{1,30}$/i.test(v)||!/\d/.test(v)||/^\d+(?:V|W|HZ|MA|A)$/i.test(v)||/^\d{6,}$/.test(v)||/^(?:ITEM|PART|SERIAL|MODEL|INPUT|WARNING|CAUTION|MADE|TYPE)\b/i.test(v))continue;
+    const rank=labelRelation(cue,box,{wide:true});
+    if(rank!==null)choices.push({value:v.toUpperCase(),box,rank:rank+box.score*.4});
+   }
+  }
+  choices.sort((a,b)=>b.rank-a.rank);
+  if(choices[0]&&!choices.some(c=>canon(c.value)!==canon(choices[0].value)&&choices[0].rank-c.rank<.35)){
+   m=choices[0].value;source=choices[0].box;
+  }
+ }
  if(!m){m=parse(text,rules).model;source=findBox(items,m)}
- return {brand:maker,brandBox:box,model:m,modelBox:source,modelExtra:extra};
+ return {brand:maker,brandBox:box,brandNote:evidence?.note,brandMethod:evidence?.method,brandRank:evidence?.rank??0,model:m,modelBox:source,modelExtra:extra};
 };
 function near(a,b){if(!a?.poly||!b?.poly)return false;const bb=p=>[Math.min(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[0])),Math.max(...p.map(v=>v[1]))];let A=bb(a.poly),B=bb(b.poly);let x=Math.max(0,Math.min(A[2],B[2])-Math.max(A[0],B[0])),y=Math.max(0,Math.min(A[3],B[3])-Math.max(A[1],B[1]));return x*y/Math.max(1,Math.min((A[2]-A[0])*(A[3]-A[1]),(B[2]-B[0])*(B[3]-B[1])))>.45}
 function serialCandidate(items,w,h,brand,model,rules){
@@ -122,7 +140,9 @@ export function reconcile(a,b){
 }
 export function fields(expanded,standard,w,h,rules=brandRules){
  const a=identify(expanded,rules),b=identify(standard,rules);
- const brand=a.brand||b.brand;let selected=a.model?a:b;
+ const brandChoice=a.brandRank>=b.brandRank?a:b;
+ const brandConflict=a.brand&&b.brand&&canon(a.brand)!==canon(b.brand)&&Math.abs(a.brandRank-b.brandRank)<.6;
+ const brand=brandConflict?'':brandChoice.brand||a.brand||b.brand;let selected=a.model?a:b;
  if(revisionExtension(brand,a.model,b.model,rules))selected=b;
  let model=selected.model;let modelNote=model?'Check the detected model.':'No reliable model found.';
  if(a.model&&b.model&&canon(a.model)!==canon(b.model)&&canon(a.model).length===canon(b.model).length){model=Array.from(canon(a.model)).map((x,i)=>x===canon(b.model)[i]?x:'_').join('');modelNote='Model reads disagree; uncertain characters left blank (_).'}
@@ -130,7 +150,7 @@ export function fields(expanded,standard,w,h,rules=brandRules){
  const captureScoped=(manufacturer(brand,rules)?.serialFallbacks??[]).some(r=>r.captureGroup!==undefined&&pattern(r.modelPattern).test(model));
  if(!captureScoped){if(p&&!q)q=sameSpotCandidate(standard,p);if(q&&!p)p=sameSpotCandidate(expanded,q);}
  const serial=p?.ambiguous||q?.ambiguous?{value:'',box:(p?.ambiguous?p:q).box,note:'Multiple explicit serial-number candidates; review detected text'}:reconcile(p,q);
- return {brand:{value:brand,box:a.brandBox||b.brandBox,note:brand?'Check the detected maker.':'No reliable maker found.'},model:{value:model,box:selected.modelBox,extra:selected.modelExtra,note:modelNote},serial};
+ return {brand:{value:brand,box:brandChoice.brandBox||a.brandBox||b.brandBox,note:brand?(brandChoice.brandNote??'Check the detected maker.'):brandConflict?'Make reads disagree; review the detected text.':'No reliable maker found.',method:brandChoice.brandMethod},model:{value:model,box:selected.modelBox,extra:selected.modelExtra,note:modelNote},serial};
 }
 
 // Explicit user choice: preserve the editable raw text verbatim (apart from surrounding whitespace).

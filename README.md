@@ -1,10 +1,10 @@
-# GearRegistry Quick Scan — 0.3 release candidate
+# GearRegistry Quick Scan — 0.4 beta
 
 Privacy-first, browser-local equipment-label OCR: photograph an equipment label and review editable make, model and serial-number suggestions with the actual text crops directly above the fields.
 
 **Designed by Leonard Case, developed and tested in collaboration with ChatGPT.**
 
-Version 0.3 reconstructs the browser OCR runtime entirely from pinned public upstream sources, retaining the independently tested Oakworks extension and generic serial capture groups from 0.2. See [CHANGELOG.md](CHANGELOG.md).
+Version 0.4 separates the name and alias catalog from exceptional extraction rules, uses geometric association of model and serial labels, and makes a bounded serial-label retry when no serial is found. Version 0.3 reconstructs the browser OCR runtime entirely from pinned public upstream sources, retaining the independently tested Oakworks extension and generic serial capture groups from 0.2. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Security and usage limitations
 
@@ -66,7 +66,7 @@ npm test
 
 The 0.3 clean upstream setup rebuilt the byte-identical new SDK from a separate source-only copy on Linux and all regression tests passed. Actual browser scans of eight attributed photos are documented in [0.3 rebuild verification](REBUILD-VERIFICATION.md). The benchmark set was used while developing rules; it is not an independent production accuracy estimate. The demo has been exercised in desktop and iPhone browsers. In individual warm Revox tests, upright scans were 1.59 s on Mac and 1.64 s on iPhone; the original sideways photo took 2.17 s on iPhone, including a 280 ms rotated-region pass. The latest iPhone test confirmed B 77 MKII in the original orientation. These are individual runs, not statistical performance estimates. The scan disclosure separately reports full model warmup, including SDK loading, cached or downloaded model assets and WASM initialization, and time to readiness after page navigation. Warmup overlaps photo selection; only remaining model wait is counted in scan time. Android hardware, barcode decoding, GearRegistry integration and real inventory workflow impact still need validation. The tool does not authenticate a serial or register equipment automatically.
 
-See [the brief portfolio case study](CASE-STUDY-BRIEF.md) or [the detailed engineering case study](CASE-STUDY.md) for the design rationale and observed measurements. Manufacturer names, aliases, model and serial rules now live in editable [brand-rules.json](dist/brand-rules.json); see [the configuration guide](BRAND-RULES.md).
+See [the brief portfolio case study](CASE-STUDY-BRIEF.md) or [the detailed engineering case study](CASE-STUDY.md) for the design rationale and observed measurements. Manufacturer names, aliases, model and serial rules now live in the editable [name catalog](dist/brands.json) and [exception rules](dist/brand-rules.json); see [the configuration guide](BRAND-RULES.md).
 
 ## Credits and licensing
 

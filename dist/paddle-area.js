@@ -1,4 +1,7 @@
+import {labelRelation,geometry} from './label-geometry.js';
 const cue=/^(?:S\s*[\/.-]\s*N\b|SER(?:IAL)?\s*\.?\s*(?:NO\b\.?|NUMBER\b)|SERIAL\b)\s*[:.#-]*\s*/i;
+const damagedCue=/^SER[IL1!ZAET]{1,4}\s*(?:NUMBER|NO\b\.?)\s*[:.#-]*\s*/i;
+export const serialCue=text=>String(text??'').match(cue)||String(text??'').match(damagedCue);
 const weakCue=/^NO\.?\s*[:#]?$/i;
 const veto=/\b(?:NOT\s+(?:A\s+)?SERIAL|DO\s+NOT\s+SCAN)\b/i;
 const fold=s=>s.normalize('NFKC').replace(/[‐‑–—]/g,'-').trim();
@@ -35,18 +38,38 @@ export function suggestPaddleArea(items,width,height){
    return gap(n.x0,n.x1,b.x0,b.x1)<2*h&&gap(n.y0,n.y1,b.y0,b.y1)<1.3*h;
  });
  const options=[];
+ const polyOf=g=>[[g.x0,g.y0],[g.x1,g.y0],[g.x1,g.y1],[g.x0,g.y1]];
+ const geometric=(a,b,options)=>labelRelation({poly:polyOf(a)},{poly:polyOf(b)},options);
+ const otherCues=lines.filter(c=>/^(?:ITEM(?:\s+CODE)?|PART(?:\s+(?:NO|NUMBER))?|MODEL(?:\s+(?:NO|NUMBER))?)\s*[:#.-]*$/i.test(c.text));
  function add(a,b,token,rank,weak){
   if(!token||nearVeto(a)||nearVeto(b))return;
+  // A value paired with a nearer explicit non-serial cue is not a serial.
+  if(a!==b){
+   const serialRank=geometric(a,b,{wide:true,bar:true})??0;
+   if(otherCues.some(c=>(geometric(c.box,b,{wide:true})??0)>Math.max(3.5,serialRank+.15)))return;
+  }
   options.push({token,rank,weak,box:b});
  }
  for(const a of lines){
-  const prefix=a.text.match(cue),weak=!prefix&&weakCue.test(a.text);
+  const prefix=serialCue(a.text),weak=!prefix&&weakCue.test(a.text);
   if(!prefix&&!weak||veto.test(a.text))continue;
   if(prefix)add(a.box,a.box,serialToken(a.text.slice(prefix[0].length)),6+a.confidence*.1,false);
   for(const b of lines){
    if(b===a||b.confidence<.62)continue;
    const rank=relation(a.box,b.box,weak);
    if(rank!==null)add(a.box,b.box,serialToken(b.text,weak),rank+(weak?0:3)+b.confidence*.25,weak);
+  }
+ }
+ if(!options.some(o=>!o.weak)){
+  for(const a of lines){
+   const prefix=serialCue(a.text);
+   if(!prefix||veto.test(a.text)||a.confidence<.65)continue;
+   for(const b of lines){
+    if(a===b||b.confidence<.72||!serialToken(b.text))continue;
+    const rank=geometric(a.box,b.box,{wide:true,bar:true});
+    if(rank===null)continue;
+    add(a.box,b.box,serialToken(b.text),rank+b.confidence*.25,false);
+   }
   }
  }
  options.sort((a,b)=>b.rank-a.rank);
@@ -56,4 +79,18 @@ export function suggestPaddleArea(items,width,height){
  const x=Math.max(0,b.x0-px),y=Math.max(0,b.y0-py),r=Math.min(width,b.x1+px),bottom=Math.min(height,b.y1+py);
  if(r<=x||bottom<=y)return null;
  return {rect:[x/width,y/height,(r-x)/width,(bottom-y)/height],token:winner.token,weak:winner.weak};
+}
+
+// A bounded, brand-independent second look around an explicit serial cue.
+// Barcode digits often sit several text heights away from the caption.
+export function serialCropRegion(items,w,h){
+ const candidates=(items??[]).filter(i=>serialCue(i.text)&&!veto.test(i.text)&&i.score>=.65&&geometry(i.poly)).sort((a,b)=>b.score-a.score);
+ const item=candidates[0];if(!item||!w||!h)return null;
+ const b=geometry(item.poly),vertical=b.h>1.35*b.w;
+ const line=vertical?b.h:b.w,thick=vertical?b.w:b.h;
+ const along=Math.max(line*.65,thick*3),cross=Math.max(thick*8,line*.68);
+ const dx=vertical?cross:along,dy=vertical?along:cross;
+ const x=Math.max(0,b.x0-dx),y=Math.max(0,b.y0-dy),r=Math.min(w,b.x1+dx),bottom=Math.min(h,b.y1+dy);
+ if((r-x)*(bottom-y)>.38*w*h||r-x<8||bottom-y<8)return null;
+ return {rect:[x/w,y/h,(r-x)/w,(bottom-y)/h],vertical};
 }

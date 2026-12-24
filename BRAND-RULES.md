@@ -1,12 +1,11 @@
 # Extending manufacturer rules
 
-Edit `dist/brand-rules.json`. The OCR engine, image geometry, retry scheduling,
+For a new manufacturer, first add only its canonical name and optional genuine aliases to `dist/brands.json`. No extraction rule is necessary. Use `dist/brand-rules.json` only for exceptional extraction behavior. The OCR engine, image geometry, retry scheduling,
 confidence reconciliation and editable UI are independent of the manufacturer
-configuration. The browser loads this file once from its own site before
+configuration. The browser loads both JSON files once from its own site before
 initializing OCR; photographs are never sent to a rule service.
 
-The top-level schemaVersion is 1. Each manufacturer has a unique display name
-and a case-insensitive regular expression identifying its name/aliases.
+Both files use schemaVersion 1. Catalog entries have a unique display name and optional literal aliases. Exception entries refer to that name. An optional inferredPattern recognizes an identifying model pattern, but is not considered direct brand evidence. Legacy custom entries may still supply aliasPattern.
 Optional rule collections recognize model text, join two observed model
 parts, preserve revision suffixes, exclude misleading serial candidates and
 suggest model-scoped serial formats.
@@ -16,7 +15,6 @@ A minimal hypothetical entry:
 ```json
 {
   "name": "Example Audio",
-  "aliasPattern": "\\bEXAMPLE AUDIO\\b",
   "modelPatterns": [{"pattern": "\\bEX-42\\b"}],
   "serialFallbacks": [{
     "modelPattern": "^EX-42$",
@@ -27,7 +25,7 @@ A minimal hypothetical entry:
 }
 ```
 
-Add it to the manufacturers array, or adapt an existing example in the file.
+Add the name to the catalog brands array and this exceptional entry to the rules manufacturers array only if needed.
 The double backslashes are JSON escaping; the rule interpreter compiles
 regular expressions with case-insensitive matching. No JavaScript functions
 or evaluation are permitted in the JSON.
@@ -43,12 +41,11 @@ or evaluation are permitted in the JSON.
 - `legacyModel`, `legacySerial`, fallbackAliases/fallbackModel/legacySerial:
   preserve the original generic-parser compatibility behavior.
 
-Unknown makes still receive generic MODEL/SERIAL/S/N extraction and editable
-raw crops. Manufacturer rules should be based on documented or observed
+Unlisted makes can be suggested from explicit manufacturer labels or corroborating company text; ambiguous names are left blank. All makes receive generic MODEL/SERIAL/S/N extraction and editable raw crops. A known name can corroborate a plausible one-character OCR confusion when an identifying model is also observed. Manufacturer rules should be based on documented or observed
 label behavior; an observed model-specific pattern is not a manufacturer-wide
 serial guarantee. Add tests before relying on a new rule.
 
-Run `node tests/fields.mjs` and `node tests/orientation-pipeline.mjs`. The
+Run `npm test`. The
 field tests include a new hypothetical manufacturer configured without
 adding JavaScript and the existing label fixtures.
 

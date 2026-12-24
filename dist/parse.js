@@ -1,8 +1,9 @@
 import {brandRules,manufacturer,pattern} from './brand-rules.js';
+import {identifyBrand} from './brand-evidence.js';
 const word='[A-Z0-9][A-Z0-9._/-]{1,31}';
 export function parse(text,rules=brandRules) {
  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
- const brand=rules.fallbackAliases.find(r=>pattern(r.aliasPattern).test(text))?.name||'';
+ const brand=identifyBrand(lines.map(text=>({text,score:1})),rules)?.name||'';
  const config=manufacturer(brand,rules);
  const token=(re,validate)=>{for(let i=0;i<lines.length;i++){
    const m=lines[i].match(re);if(!m)continue;

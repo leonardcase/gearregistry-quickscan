@@ -3,6 +3,7 @@ import {displayTime,timingLedger} from './timing.js';
 import {rotatedRegion} from './orientation.js';
 import {regionCanvas,mapRotatedItems,mergeRotatedBoxes,supplementFields} from './rotated-region.js';
 import {fields,manualField} from './fields.js';
+import {serialCropRegion} from './paddle-area.js';
 import {chooseCloseUp,closeCanvas,mapCloseItems,combineFields,replaceRegionBoxes} from './closeup.js';
 const $=id=>document.getElementById(id);
 const picker=$('photo'),status=$('status'),view=$('photoView'),wrap=$('imageWrap');
@@ -98,6 +99,7 @@ function showTiming(ledger,closeAttempted,allPasses,rotationAttempted){
  const closeRows=rows.filter(r=>r.label.startsWith('Close-up'));
  const closeMs=closeRows.reduce((sum,r)=>sum+r.ms,0);
  const entries=[['Total',displayTime(total)],['Expanded',displayTime(lookup('Expanded full image').ms)],['Standard',lookup('Standard full image').failed?'Failed ('+displayTime(lookup('Standard full image').ms)+')':displayTime(lookup('Standard full image').ms)],['Close-up',closeAttempted?displayTime(closeMs):'Skipped']];
+ if(rows.some(r=>r.label==='Serial retry preparation'))entries.push(['Serial retry',displayTime(rows.filter(r=>r.label.startsWith('Serial retry')).reduce((sum,r)=>sum+r.ms,0))]);
  if(rotationAttempted)entries.push(['Rotated region',displayTime(rows.filter(r=>r.label.startsWith('Rotated region')).reduce((sum,r)=>sum+r.ms,0))]);
  main.replaceChildren(...entries.map(([name,value])=>{const span=document.createElement('span');const strong=document.createElement('strong');strong.textContent=value;span.append(name+' ',strong);return span;}));main.hidden=false;
  $('timing').textContent=displayTime(total)+' total';
@@ -161,6 +163,28 @@ async function process(file,token){
      boxes=mergeRotatedBoxes(boxes,mapped);rotationUsed=true;draw(img,boxes);
     });
    }catch(e){console.warn('Rotated region scan unavailable',e)}
+  }
+  if(!result.serial.value){
+   const retry=await ledger.measure('Serial retry selection',()=>serialCropRegion([...wide.items,...normal.items,...boxes],img.width,img.height));
+   if(retry){
+    state('Looking more closely at the serial-number label…');
+    try{
+     const crop=await ledger.measure('Serial retry preparation',()=>closeCanvas(img,retry.rect));
+     if(crop){
+      const reg={left:0,top:0,width:crop.canvas.width,height:crop.canvas.height};
+      const input=retry.vertical?regionCanvas(crop.canvas,reg):crop.canvas;
+      const map=items=>mapCloseItems(retry.vertical?mapRotatedItems(items,reg):items,crop);
+      const a=await ledger.measure('Serial retry expanded pass',async()=>map((await scan(input,1.8)).items));if(token!==seq)return;
+      const b=await ledger.measure('Serial retry standard pass',async()=>map((await scan(input,1.4)).items));if(token!==seq)return;
+      allPasses.push(a,b);
+      await ledger.measure('Serial retry merge',()=>{
+       const extra=fields(a,b,img.width,img.height);
+       if(extra.serial.value){result={...result,serial:{...extra.serial,note:extra.serial.note+' · targeted serial-label retry'}};}
+       boxes=mergeRotatedBoxes(boxes,a);draw(img,boxes);
+      });
+     }
+    }catch(error){console.warn('Serial-label retry unavailable',error);}
+   }
   }
   await ledger.measure('Render results',()=>show(result,boxes));showTiming(ledger,closeAttempted,allPasses,rotationAttempted);
   state(normal.items.length?(rotationUsed?'Scan complete, including rotated label detection. Review the fields.':closeUsed?'Scan complete, including the automatic close-up. Review the fields.':'Scan complete. Review the three fields.'):'First pass complete; no second-pass text available. Review the fields.');

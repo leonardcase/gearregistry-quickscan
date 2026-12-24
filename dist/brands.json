@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "brands": [
+    {
+      "name": "Victor",
+      "aliases": [
+        "Victrola",
+        "Victor Talking Machine"
+      ]
+    },
+    {
+      "name": "Fender"
+    },
+    {
+      "name": "Yamaha"
+    },
+    {
+      "name": "Denon"
+    },
+    {
+      "name": "Pioneer"
+    },
+    {
+      "name": "JBL",
+      "aliases": [
+        "Harman"
+      ]
+    },
+    {
+      "name": "Technics"
+    },
+    {
+      "name": "Sony"
+    },
+    {
+      "name": "Revox"
+    },
+    {
+      "name": "Ensoniq"
+    },
+    {
+      "name": "Akai"
+    },
+    {
+      "name": "Cerwin-Vega"
+    },
+    {
+      "name": "Prelude"
+    },
+    {
+      "name": "Pye"
+    },
+    {
+      "name": "Samsung"
+    },
+    {
+      "name": "LG"
+    },
+    {
+      "name": "Ashdown"
+    },
+    {
+      "name": "Sequential Circuits",
+      "aliases": [
+        "Sequential"
+      ]
+    },
+    {
+      "name": "Eltax"
+    },
+    {
+      "name": "QSC"
+    },
+    {
+      "name": "Shure"
+    },
+    {
+      "name": "Mackie"
+    },
+    {
+      "name": "Sennheiser"
+    },
+    {
+      "name": "Electro-Voice"
+    },
+    {
+      "name": "Allen & Heath",
+      "aliases": [
+        "Allen and Heath"
+      ]
+    },
+    {
+      "name": "Oakworks"
+    },
+    {
+      "name": "Chauvet DJ",
+      "aliases": [
+        "Chauvet"
+      ]
+    },
+    {
+      "name": "Chauvet Professional"
+    },
+    {
+      "name": "ADJ",
+      "aliases": [
+        "American DJ"
+      ]
+    },
+    {
+      "name": "Alesis"
+    },
+    {
+      "name": "Ampeg"
+    },
+    {
+      "name": "Antari"
+    },
+    {
+      "name": "Audio-Technica"
+    },
+    {
+      "name": "Avalon"
+    },
+    {
+      "name": "Behringer"
+    },
+    {
+      "name": "Beyerdynamic"
+    },
+    {
+      "name": "Bose"
+    },
+    {
+      "name": "Boss"
+    },
+    {
+      "name": "BSS Audio"
+    },
+    {
+      "name": "Cameo"
+    },
+    {
+      "name": "Crown"
+    },
+    {
+      "name": "d&b audiotechnik"
+    },
+    {
+      "name": "dbx"
+    },
+    {
+      "name": "Denon DJ"
+    },
+    {
+      "name": "Digitech"
+    },
+    {
+      "name": "Elation Professional"
+    },
+    {
+      "name": "Electro-Harmonix"
+    },
+    {
+      "name": "Eventide"
+    },
+    {
+      "name": "Focusrite"
+    },
+    {
+      "name": "Fostex"
+    },
+    {
+      "name": "Genelec"
+    },
+    {
+      "name": "Hosa"
+    },
+    {
+      "name": "Hughes & Kettner"
+    },
+    {
+      "name": "IK Multimedia"
+    },
+    {
+      "name": "JTS"
+    },
+    {
+      "name": "K&M"
+    },
+    {
+      "name": "Korg"
+    },
+    {
+      "name": "KRK"
+    },
+    {
+      "name": "Lab Gruppen"
+    },
+    {
+      "name": "L-Acoustics"
+    },
+    {
+      "name": "Le Maitre"
+    },
+    {
+      "name": "Lexicon"
+    },
+    {
+      "name": "Line 6"
+    },
+    {
+      "name": "M-Audio"
+    },
+    {
+      "name": "Martin Professional"
+    },
+    {
+      "name": "Meyer Sound"
+    },
+    {
+      "name": "Midas"
+    },
+    {
+      "name": "Moog"
+    },
+    {
+      "name": "Nady"
+    },
+    {
+      "name": "Neumann"
+    },
+    {
+      "name": "Nord"
+    },
+    {
+      "name": "Numark"
+    },
+    {
+      "name": "Onkyo"
+    },
+    {
+      "name": "Pioneer DJ"
+    },
+    {
+      "name": "PreSonus"
+    },
+    {
+      "name": "Proel"
+    },
+    {
+      "name": "Radial Engineering"
+    },
+    {
+      "name": "RCF"
+    },
+    {
+      "name": "Rane"
+    },
+    {
+      "name": "Reloop"
+    },
+    {
+      "name": "Rode"
+    },
+    {
+      "name": "Roland"
+    },
+    {
+      "name": "Ross"
+    },
+    {
+      "name": "Samson"
+    },
+    {
+      "name": "Sanyo"
+    },
+    {
+      "name": "Showtec"
+    },
+    {
+      "name": "Soundcraft"
+    },
+    {
+      "name": "Steinberg"
+    },
+    {
+      "name": "Tascam"
+    },
+    {
+      "name": "TC Electronic"
+    },
+    {
+      "name": "Turbosound"
+    },
+    {
+      "name": "Universal Audio"
+    },
+    {
+      "name": "Vestax"
+    },
+    {
+      "name": "Vox"
+    },
+    {
+      "name": "Wharfedale"
+    },
+    {
+      "name": "Yorkville"
+    },
+    {
+      "name": "Zoom"
+    },
+    {
+      "name": "Strymon"
+    },
+    {
+      "name": "Blackstar"
+    },
+    {
+      "name": "Mesa Boogie"
+    },
+    {
+      "name": "Orange Amplification"
+    },
+    {
+      "name": "Peavey"
+    },
+    {
+      "name": "Marshall"
+    },
+    {
+      "name": "Akustik"
+    },
+    {
+      "name": "Avid"
+    },
+    {
+      "name": "MOTU"
+    },
+    {
+      "name": "ETC"
+    },
+    {
+      "name": "High End Systems"
+    },
+    {
+      "name": "Claypaky"
+    },
+    {
+      "name": "Robe"
+    },
+    {
+      "name": "GLP"
+    },
+    {
+      "name": "Astera"
+    },
+    {
+      "name": "Aputure"
+    },
+    {
+      "name": "Godox"
+    },
+    {
+      "name": "Blackmagic Design"
+    },
+    {
+      "name": "Canon"
+    },
+    {
+      "name": "Nikon"
+    },
+    {
+      "name": "Panasonic"
+    },
+    {
+      "name": "JVC"
+    },
+    {
+      "name": "Olympus"
+    },
+    {
+      "name": "BenQ"
+    },
+    {
+      "name": "Epson"
+    },
+    {
+      "name": "Optoma"
+    },
+    {
+      "name": "ViewSonic"
+    },
+    {
+      "name": "Sharp"
+    },
+    {
+      "name": "Hisense"
+    },
+    {
+      "name": "TCL"
+    },
+    {
+      "name": "Casio"
+    },
+    {
+      "name": "Kawai"
+    },
+    {
+      "name": "Kramer"
+    },
+    {
+      "name": "Extron"
+    },
+    {
+      "name": "Crestron"
+    },
+    {
+      "name": "Lutron"
+    },
+    {
+      "name": "AKG"
+    },
+    {
+      "name": "Audix"
+    },
+    {
+      "name": "DPA"
+    },
+    {
+      "name": "Earthworks"
+    },
+    {
+      "name": "Furman"
+    },
+    {
+      "name": "ART"
+    },
+    {
+      "name": "Aphex"
+    },
+    {
+      "name": "Bricasti"
+    },
+    {
+      "name": "Warm Audio"
+    },
+    {
+      "name": "Mark"
+    }
+  ]
+}

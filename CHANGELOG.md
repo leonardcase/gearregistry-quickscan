@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4 — More general label recognition
+
+- Separate manufacturer names and genuine aliases from exceptional extraction behavior; new names need no extraction rule.
+- Corroborate plausible OCR character alternatives with matching model evidence, retaining logo evidence and distinguishing inferred makes.
+- Suggest unlisted makes from explicit manufacturer labels or corroborating company text.
+- Associate model and serial cues with nearby values in horizontal or vertical photos; reject candidates belonging to competing item, part, or model labels.
+- Recognize damaged serial-number cues and retry a bounded sticker region when serial extraction is empty.
+- Add synthetic tests for new manufacturers, mixed orientations, evidence selection, damaged cues, serial disagreements, and exact prior-fixture outputs.
+
 ## 0.3 — Reproducible source-only public beta candidate
 
 - Introduce `npm run setup`, with pinned upstream SDK source, npm dependency lock, source-level OCR modifications and checksum-verified Tiny model and CPU WASM assets.
