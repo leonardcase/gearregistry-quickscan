@@ -4,7 +4,7 @@ Run npm run setup and npm test first. Do not publish until notice review is comp
 from pathlib import Path
 from html import escape
 from urllib.parse import quote
-import shutil, subprocess, hashlib, json
+import shutil, subprocess, hashlib, json, re
 root=Path(__file__).resolve().parent.parent
 dist=root/'dist'
 notices=dist/'paddle/third-party-notices'
@@ -37,9 +37,9 @@ shutil.copyfile(root/'LICENSE',dist/'LICENSE.txt')
 shutil.copyfile(root/'NOTICE',dist/'NOTICE.txt')
 files=sorted(str(x.relative_to(notices)) for x in notices.rglob('*') if x.is_file() and x.name!='index.html')
 (notices/'index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quick Scan third-party notices</title><h1>Quick Scan third-party notices</h1><p>Collected upstream notices and supplementary binary-distribution inventory.</p><p><a href="../../LICENSE.txt">Project license</a> · <a href="../../NOTICE.txt">Project notice</a> · <a href="../../index.html">Quick Scan</a></p><ul>'+''.join(f'<li><a href="{quote(s)}">{escape(s)}</a></li>' for s in files)+'</ul></html>')
-oversize=[str(p.relative_to(dist)) for p in dist.rglob('*') if p.is_file() and p.stat().st_size>25*1024*1024]
+
 headers = "/*\n  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: microphone=(), geolocation=()\n"
-(dist/'_headers').write_text(headers)
+
 index=dist/'index.html'
 page=index.read_text()
 old='Experimental recognition · verify the label before adding inventory.'
@@ -47,5 +47,41 @@ if 'paddle/third-party-notices/index.html' not in page:
     if old not in page: raise SystemExit('Expected demo footer not found')
     page=page.replace(old,old+' This is an experimental demo, not security-audited software. <a href="paddle/third-party-notices/index.html">Third-party notices</a>. <a href="LICENSE.txt">Project license</a>.')
     index.write_text(page)
+# Give the complete application module graph a content-derived URL. A new
+# HTML page must never import a stale root-level module during deployment.
+# The hash-verified SDK/WASM/models are unchanged; retain their stable URLs
+# so users do not have to download them again for an application-only release.
+version=json.loads((root/'package.json').read_text())['version']
+assets=sorted(p for p in dist.iterdir() if p.is_file() and p.suffix in ('.js','.json','.css'))
+digest=hashlib.sha256()
+digest.update(b'quickscan-versioned-app-v1')
+for source in assets:
+    digest.update(source.name.encode()+b'\0'+source.read_bytes()+b'\0')
+prefix=f'releases/{version}-{digest.hexdigest()[:16]}'
+release=dist/prefix
+release.mkdir(parents=True,exist_ok=True)
+for source in assets:
+    target=release/source.name
+    if source.name=='engine.js':
+        body=source.read_text()
+        if body.count("'./paddle/")!=2:
+            raise SystemExit('Unexpected OCR runtime paths; review versioned asset packaging')
+        target.write_text(body.replace("'./paddle/", "'../../paddle/"))
+    else:
+        shutil.copyfile(source,target)
+for name in ('app.js','engine.js','fields.js','brands.json','brand-rules.json','style.css'):
+    if not (release/name).is_file():
+        raise SystemExit('Missing release asset: '+name)
+if not all((release/name).exists() for name in ('brand-evidence.js','label-geometry.js')):
+    raise SystemExit('Missing 0.4 application modules')
+for key,name in [('href','style.css'),('src','app.js')]:
+    page,count=re.subn(r'('+key+r'=")(?:releases/[^"]+/)?'+re.escape(name)+r'(")',lambda m:m.group(1)+prefix+'/'+name+m.group(2),page)
+    if count!=1:
+        raise SystemExit('Expected exactly one application asset reference: '+name)
+index.write_text(page)
+headers+=f'/{prefix}/*\n  Cache-Control: public, max-age=31536000, immutable\n'
+(dist/'_headers').write_text(headers)
+oversize=[str(p.relative_to(dist)) for p in dist.rglob('*') if p.is_file() and p.stat().st_size>25*1024*1024]
+print('Versioned application:',prefix)
 if oversize: raise SystemExit(f'Cloudflare Pages asset limit exceeded: {oversize}')
 print(f'Checked static deployment size and linked {len(files)} notice files.')
