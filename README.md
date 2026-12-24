@@ -1,4 +1,4 @@
-# GearRegistry Quick Scan — 0.4 beta
+# GearRegistry Quick Scan — 0.4.1 security-hardening candidate
 
 Privacy-first, browser-local equipment-label OCR: photograph an equipment label and review editable make, model and serial-number suggestions with the actual text crops directly above the fields.
 
@@ -8,7 +8,7 @@ Version 0.4 separates the name and alias catalog from exceptional extraction rul
 
 ## Security and usage limitations
 
-Quick Scan is an experimental prototype, not a security-audited production component. The runtime has pinned dependencies, including a YAML parser with [published security advisories](https://github.com/advisories/GHSA-h67p-54hq-rp68). Model assets are sourced from verified, trusted files. Dependency updates, image resource limits, and browser network-policy enforcement are planned for a future release.
+Quick Scan is an experimental prototype, not a security-audited production component. The security-hardening candidate eliminates runtime YAML parsing, disables JavaScript dynamic evaluation, and restricts browser network and evidence-preview behavior. Model files and rebuilt runtime assets are hash-verified. See [security scope and limits](SECURITY.md) and the [dependency audit](SECURITY-DEPENDENCIES.md), including the deferred device-side resource concern.
 
 ## Why
 

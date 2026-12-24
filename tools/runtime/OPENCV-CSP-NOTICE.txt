@@ -1,0 +1,13 @@
+OpenCV.js custom glue compatibility patch
+
+Quick Scan patches the JavaScript binding glue in the pinned @techstark/opencv-js
+4.10.0-release.1 npm package (original archive glue SHA-256:
+19b46167b59efbef9cc3836264b0b657110833e4b1df84282004b8b3141c048d).
+The patch disables JavaScript dynamic code assembly and avoids attempting to
+fetch an already embedded WASM data URI. The embedded OpenCV WASM bytes are
+untouched. Static closures are adapted from the DYNAMIC_EXECUTION=0 fallback
+in Emscripten 2.0.10's src/embind/embind.js and src/embind/emval.js.
+Emscripten is distributed under MIT / University of Illinois/NCSA terms.
+The accompanying EMSCRIPTEN-2.0.10-LICENSE.txt contains the exact license text.
+See https://github.com/emscripten-core/emscripten/tree/2.0.10/src/embind
+and https://github.com/emscripten-core/emscripten/blob/2.0.10/LICENSE.

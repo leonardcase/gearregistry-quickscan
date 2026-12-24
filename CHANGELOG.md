@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 RC — Security hardening (candidate)
+
+- Disable JavaScript dynamic evaluation while retaining the WebAssembly-specific permission; leave the pinned embedded OpenCV WASM unchanged.
+- Convert verified model and default pipeline YAML to known JSON at build time, removing the YAML parser from the browser bundle, and update the locked build-only parser.
+- Restrict evidence previews to locally generated JPEG/PNG data URLs and tighten browser policies.
+- Content-address the runtime as well as the application so cached modules cannot mix security policies or SDK versions.
+- Add hostile-text, network privacy, strict CSP and paired timing checks. Device-side image resource limits remain a separate deferred robustness concern.
+
 ## 0.4 — More general label recognition
 
 - Separate manufacturer names and genuine aliases from exceptional extraction behavior; new names need no extraction rule.

@@ -3,6 +3,7 @@ import {displayTime,timingLedger} from './timing.js';
 import {rotatedRegion} from './orientation.js';
 import {regionCanvas,mapRotatedItems,mergeRotatedBoxes,supplementFields} from './rotated-region.js';
 import {fields,manualField} from './fields.js';
+import {isLocalCropPreview} from './evidence-url.js';
 import {serialCropRegion} from './paddle-area.js';
 import {chooseCloseUp,closeCanvas,mapCloseItems,combineFields,replaceRegionBoxes} from './closeup.js';
 const $=id=>document.getElementById(id);
@@ -20,7 +21,7 @@ function warmWithStatus(){
 warmWithStatus().then(()=>{if(!photoLoaded)state('Choose a photo to scan automatically.')}).catch(()=>{if(!photoLoaded)state('OCR could not preload. Select a photo to retry.')});
 function picture(box){
  const el=document.createElement('div');el.className='evidence';
- if(box?.preview){let im=document.createElement('img');im.src=box.preview;im.alt='Detected text crop';el.append(im)}
+ if(isLocalCropPreview(box?.preview)){let im=document.createElement('img');im.src=box.preview;im.alt='Detected text crop';el.append(im)}
  else{el.classList.add('empty');el.textContent='No matching crop'}
  return el;
 }

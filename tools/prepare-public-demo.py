@@ -38,7 +38,7 @@ shutil.copyfile(root/'NOTICE',dist/'NOTICE.txt')
 files=sorted(str(x.relative_to(notices)) for x in notices.rglob('*') if x.is_file() and x.name!='index.html')
 (notices/'index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quick Scan third-party notices</title><h1>Quick Scan third-party notices</h1><p>Collected upstream notices and supplementary binary-distribution inventory.</p><p><a href="../../LICENSE.txt">Project license</a> · <a href="../../NOTICE.txt">Project notice</a> · <a href="../../index.html">Quick Scan</a></p><ul>'+''.join(f'<li><a href="{quote(s)}">{escape(s)}</a></li>' for s in files)+'</ul></html>')
 
-headers = "/*\n  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: microphone=(), geolocation=()\n"
+headers = "/*\n  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n"
 
 index=dist/'index.html'
 page=index.read_text()
@@ -47,14 +47,26 @@ if 'paddle/third-party-notices/index.html' not in page:
     if old not in page: raise SystemExit('Expected demo footer not found')
     page=page.replace(old,old+' This is an experimental demo, not security-audited software. <a href="paddle/third-party-notices/index.html">Third-party notices</a>. <a href="LICENSE.txt">Project license</a>.')
     index.write_text(page)
-# Give the complete application module graph a content-derived URL. A new
-# HTML page must never import a stale root-level module during deployment.
-# The hash-verified SDK/WASM/models are unchanged; retain their stable URLs
-# so users do not have to download them again for an application-only release.
+# Both runtime and application assets are content-addressed. This prevents a
+# deployment from loading an old SDK (or old configuration/model metadata)
+# under a new policy. App-only releases retain the identical runtime URL.
+runtime_files=sorted(p for p in (dist/'paddle').iterdir() if p.is_file() and
+                     (p.suffix in ('.js','.mjs','.wasm','.tar','.json') or p.name.endswith('.LEGAL.txt')))
+runtime_digest=hashlib.sha256()
+runtime_digest.update(b'quickscan-versioned-runtime-v1')
+for source in runtime_files:
+    runtime_digest.update(source.name.encode()+b'\0'+source.read_bytes()+b'\0')
+runtime_prefix=f'runtimes/{runtime_digest.hexdigest()[:16]}'
+runtime_dir=dist/runtime_prefix
+runtime_dir.mkdir(parents=True,exist_ok=True)
+for source in runtime_files:
+    shutil.copyfile(source,runtime_dir/source.name)
+if not (runtime_dir/'quickscan-sdk.mjs').is_file() or not any(runtime_dir.glob('*.wasm')):
+    raise SystemExit('Missing complete versioned OCR runtime')
 version=json.loads((root/'package.json').read_text())['version']
 assets=sorted(p for p in dist.iterdir() if p.is_file() and p.suffix in ('.js','.json','.css'))
 digest=hashlib.sha256()
-digest.update(b'quickscan-versioned-app-v1')
+digest.update(b'quickscan-versioned-app-v2'+runtime_prefix.encode())
 for source in assets:
     digest.update(source.name.encode()+b'\0'+source.read_bytes()+b'\0')
 prefix=f'releases/{version}-{digest.hexdigest()[:16]}'
@@ -66,7 +78,7 @@ for source in assets:
         body=source.read_text()
         if body.count("'./paddle/")!=2:
             raise SystemExit('Unexpected OCR runtime paths; review versioned asset packaging')
-        target.write_text(body.replace("'./paddle/", "'../../paddle/"))
+        target.write_text(body.replace("'./paddle/",f"'../../{runtime_prefix}/"))
     else:
         shutil.copyfile(source,target)
 for name in ('app.js','engine.js','fields.js','brands.json','brand-rules.json','style.css'):
@@ -79,9 +91,10 @@ for key,name in [('href','style.css'),('src','app.js')]:
     if count!=1:
         raise SystemExit('Expected exactly one application asset reference: '+name)
 index.write_text(page)
-headers+=f'/{prefix}/*\n  Cache-Control: public, max-age=31536000, immutable\n'
+headers+=f'/{prefix}/*\n  Cache-Control: public, max-age=31536000, immutable\n/{runtime_prefix}/*\n  Cache-Control: public, max-age=31536000, immutable\n'
 (dist/'_headers').write_text(headers)
 oversize=[str(p.relative_to(dist)) for p in dist.rglob('*') if p.is_file() and p.stat().st_size>25*1024*1024]
 print('Versioned application:',prefix)
+print('Versioned runtime:',runtime_prefix)
 if oversize: raise SystemExit(f'Cloudflare Pages asset limit exceeded: {oversize}')
 print(f'Checked static deployment size and linked {len(files)} notice files.')

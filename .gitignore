@@ -22,3 +22,10 @@ tools/runtime/.work/
 tools/runtime/node_modules/
 dist/paddle/quickscan-sdk.mjs.LEGAL.txt
 dist/paddle/third-party-notices/
+
+# Cloudflare packaging outputs; regenerate from reviewed source.
+dist/releases/
+dist/runtimes/
+dist/_headers
+dist/LICENSE.txt
+dist/NOTICE.txt

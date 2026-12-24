@@ -40,3 +40,17 @@ patch('runtime/ort.ts', [('ortModulePromise = import("onnxruntime-web");','ortMo
 for source in [up/'models/rec.ts',core,up/'runtime/ort.ts']:
     s=source.read_text()
     source.write_text('// Modified by GearRegistry Quick Scan: character confidence, crop/orientation evidence, or local WASM adapter.\n'+s)
+
+
+# Restrict model metadata to the exact two pinned, build-time-converted Tiny
+# configs. Raw model YAML and arbitrary pipeline YAML are no longer parsed in
+# the browser. Pipeline API accepts objects or JSON text instead.
+patch("models/common.ts",[
+ ('import yaml from "js-yaml";','import { verifiedInferenceConfig } from "./quickscan-config.mjs";',1),
+ ('const parsed = yaml.load(text);','const parsed = verifiedInferenceConfig(text);',1),
+])
+patch("pipelines/ocr/config.ts",[
+ ('import yaml from "js-yaml";\n\n','',1),
+ ('const parsed = yaml.load(input);','const parsed = JSON.parse(input);',1),
+ ('OCR pipeline config must be an object or YAML text.','OCR pipeline config must be an object or JSON text.',1),
+])

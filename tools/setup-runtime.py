@@ -67,6 +67,19 @@ def extract_sdk(archive, dest):
             else: raise SystemExit(f"Unsupported SDK archive entry {m.name}")
     if not (dest/"paddleocr-js/packages/core/src/index.ts").is_file(): raise SystemExit("Missing SDK source")
     if not (dest/"LICENSE").is_file(): raise SystemExit("Missing upstream license")
+def extract_model_configs(output):
+    # The model archives have already passed their pinned SHA-256 checks.
+    # Only read the exact metadata entries; do not extract archive paths.
+    output.mkdir()
+    for role in ("det", "rec"):
+        name = "PP-OCRv6_tiny_"+role
+        with tarfile.open(CACHE/("official_"+role+".tar"), "r:") as archive:
+            path = name+"_onnx_infer/inference.yml"
+            matches = [m for m in archive if m.name == path]
+            if len(matches) != 1 or not matches[0].isfile() or matches[0].size > 1024*1024:
+                raise SystemExit("Unexpected pinned model metadata entry: "+path)
+            with archive.extractfile(matches[0]) as src:
+                (output/(name+".yml")).write_bytes(src.read())
 def collect_notices(sdk, notices):
     notices.mkdir()
     shutil.copyfile(sdk/"LICENSE", notices/"PaddleOCR-Apache-2.0.txt")
@@ -87,6 +100,9 @@ def collect_notices(sdk, notices):
     start=clipper.find("/*"); end=clipper.find("*/",start)
     if start>=0 and end>=0:
         (notices/"clipper-lib-source-attribution.txt").write_text(clipper[start:end+2]+"\n",encoding="utf-8")
+    shutil.copyfile(BUILD/"OPENCV-CSP-NOTICE.txt",notices/"OpenCV-CSP-glue-compat.txt")
+    require_hash(BUILD/"EMSCRIPTEN-2.0.10-LICENSE.txt","620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86")
+    shutil.copyfile(BUILD/"EMSCRIPTEN-2.0.10-LICENSE.txt",notices/"Emscripten-2.0.10-LICENSE.txt")
     shutil.copyfile(ROOT/"dist/paddle/NOTICES.txt",notices/"QuickScan-NOTICES.txt")
     (notices/"README.txt").write_text(
         "Locally generated dependency notices. PaddleOCR source commit "+REV+"; ORT commit "+ORT_REV+"; "
@@ -98,10 +114,16 @@ def main():
     CACHE.mkdir(parents=True,exist_ok=True)
     for name,(url,expected) in FILES.items(): download(name,url,expected)
     run("npm","ci","--ignore-scripts","--no-audit","--no-fund","--cache",WORK/"npm-cache","--registry","https://registry.npmjs.org",cwd=BUILD)
+    run("python3",BUILD/"patch-opencv-csp.py",BUILD/"node_modules/@techstark/opencv-js/dist/opencv.js")
     with tempfile.TemporaryDirectory(prefix="build-",dir=WORK) as temp:
         temp=Path(temp); sdk=temp/"sdk"; sdk.mkdir(); stage=temp/"runtime"; stage.mkdir()
         extract_sdk(CACHE/"upstream.tar.gz",sdk)
         run("python3",BUILD/"patch-source.py",sdk,ROOT)
+        configs=temp/"model-configs"
+        extract_model_configs(configs)
+        run("node",BUILD/"compile-model-configs.mjs",configs,
+            sdk/"paddleocr-js/packages/core/src/models/quickscan-config.mjs",
+            sdk/"paddleocr-js/packages/core/src/pipelines/ocr/default-config.ts",cwd=BUILD)
         run("node",BUILD/"build.mjs",sdk,stage,cwd=BUILD)
         for name in ORT_ASSETS:
             src=BUILD/"node_modules/onnxruntime-web/dist"/name
@@ -112,6 +134,10 @@ def main():
         rebuilt=json.loads((ROOT/"tools/runtime-rebuild-sha256.json").read_text())
         for name,value in rebuilt.items(): require_hash(stage/name,value)
         DEST.mkdir(parents=True,exist_ok=True)
+        # Legal notices are collected separately for every pinned package.
+        # esbuild emits a linked comment file only when the source needs one.
+        if not (stage/"quickscan-sdk.mjs.LEGAL.txt").exists():
+            (DEST/"quickscan-sdk.mjs.LEGAL.txt").unlink(missing_ok=True)
         # Only install after all source, assets and generated SDK checks succeeded.
         for item in stage.iterdir():
             if item.is_dir(): shutil.copytree(item,DEST/item.name,dirs_exist_ok=True)
